@@ -1,11 +1,11 @@
 <!--
 ════════════════════════════════════════════════════════════════════
 ARCHIVO:         README.md (repositorio GitHub Pages)
-PROYECTO:        ServyPartner | App en GitHub Pages
+PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Mapa del repositorio de producción y guía de
                  mantenimiento para el dueño. Molde del README de
                  la app pública (ServyCloud).
-VERSIÓN:         1.0
+VERSIÓN:         1.1
 CAMBIOS:         P1/T2: nace el espejo multi-archivo de la Partner
                  (mismos nombres espejo de GAS, css/ + js/). Sin
                  GA4 y sin cadena OG (decisiones del acta: la
@@ -19,7 +19,7 @@ DEPENDENCIAS:    Todos los archivos de esta carpeta.
 
 # ServyPartner
 
-> **La aplicación:** [Ir a la App](https://ingeniuscloud.github.io/ServyCloud-Partner/)
+> **La aplicación:** [Ir a la App](https://servypartner.github.io/)
 
 App **multi-archivo** en GitHub Pages: la misma cocina de Apps Script,
 servida como archivos independientes. **Los nombres son espejo de GAS**:
@@ -102,7 +102,7 @@ Core_Script, Perfil_Script (gemelos de GAS) + `GitHub_Cromo.js`
 ## Publicar (primera vez o reemplace completo)
 
 1. Subir **TODA esta carpeta a la raíz** del repositorio
-   (ServyCloud-Partner), respetando las subcarpetas `css/` y `js/`.
+   (servypartner.github.io), respetando las subcarpetas `css/` y `js/`.
 2. Settings → Pages: *Deploy from a branch* → `main` / `(root)`.
 3. Esperar ~1 minuto y abrir la URL. Listo.
 4. Verificación rápida: F12 → Network/Consola sin ningún 404. Un

@@ -2,7 +2,7 @@
 ════════════════════════════════════════════════════════════════════
 ARCHIVO:         GitHub_Cromo.js
 ESPEJO GITHUB:   js/GitHub_Cromo.js (SOLO-GitHub: no existe en GAS)
-PROYECTO:        ServyPartner | App en GitHub Pages
+PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Cromo de la página estática: preloader orbital
                  azul (DENTRO del spinner dice «Servy», igual que
                  la pública; la marca de abajo viste Servy +
@@ -16,7 +16,7 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital
                  guarda ciudad/vista: su único estado local es la
                  sesión del partner, que muere en cada carga —
                  acta). Claves de storage con prefijo propio.
-VERSIÓN:         1.1
+VERSIÓN:         1.2
 CAMBIOS:         Correcciones (18-nov, orden del dueño): el texto
                  central del spinner es «Servy» (llegaba solo «S»)
                  y la marca del preloader aprende el renombre:
