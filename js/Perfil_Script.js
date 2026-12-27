@@ -1,5 +1,3 @@
-
-
   /* ============================================================
      REGISTRO DE PANTALLAS VIVAS · Podio.irA consulta aquí antes
      de pintar una pestaña como dormida. Cada tanda inscribe su
@@ -1458,6 +1456,8 @@
                re-verificarse antes del siguiente intento. */
             cerrarPuertaClave();
             el.btnClaveVerificar.disabled = false;
+          } else if (msg === 'CLAVE_DEBIL:trivial') {
+            errorCampo(el.fieldClaveNueva, claves.errTrivial);
           } else if (msg.indexOf('CLAVE_DEBIL:') === 0) {
             errorCampo(el.fieldClaveNueva,
               claves.errFalta.replace('{regla}',
@@ -1624,4 +1624,3 @@
     };
 
   })();
-

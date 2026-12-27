@@ -1,4 +1,3 @@
-
   /* ============================================================
      HELPERS GLOBALES · Backend
      ============================================================ */
@@ -22,10 +21,12 @@
      SESIÓN POR DATOS
      La página de GAS inyecta TOKEN_SESION al servirse; la página
      de GitHub Pages no puede: lo pide POR DATOS con abrirSesion
-     (la única acción que no exige token). Devuelve token (1h)
-     + SISTEMA (Tanda 2: SIN la lista de partners — el acceso es
-     con credenciales; lo que doGet inyecta en el HTML).
-     Un solo vuelo: las llamadas concurrentes comparten la promesa.
+     (la única acción que no exige token). Devuelve token (6h
+     DESLIZANTES — correcciones 23; la renovación vive en el
+     doPost) + SISTEMA (Tanda 2: SIN la lista de partners — el
+     acceso es con credenciales; lo que doGet inyecta en el
+     HTML). Un solo vuelo: las llamadas concurrentes comparten
+     la promesa.
      ============================================================ */
   var _promesaSesion = null;
   var _sesionDeEstaPagina = false;

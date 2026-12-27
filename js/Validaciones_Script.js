@@ -1,5 +1,3 @@
-
-
   window.Validaciones = (function () {
 
     /* ---------- Patrones (los mismos del backend) ---------- */
@@ -25,30 +23,29 @@
     };
 
     /* ---------- REGLAS DE LOS FLUJOS SENSIBLES (Tanda 1) ----
-       Correo y clave son OBLIGATORIOS (orden del dueño). La
-       fuerza de la clave: las CINCO reglas que encienden los
-       checks bajo el campo «Nueva clave». Lista de prohibidas:
-       espejo exacto de 02 Seguridad.gs. */
-    var CLAVE_MIN       = 8;
-    var CLAVE_MAX       = 40;
+       Correo y clave son OBLIGATORIOS (orden del dueño). LA
+       FRASE, MODALIDAD NUEVA (correcciones 23): longitud 12–64,
+       espacios permitidos, SIN composición (la longitud es la
+       defensa — no darle pistas al atacante). Lista de
+       prohibidas: espejo exacto de 02 Seguridad.gs. */
+    var CLAVE_MIN       = 12;
+    var CLAVE_MAX       = 64;
     var CLAVE_PROHIBIDAS = [
       '12345678', '123456789', '1234567890', 'password',
       'contrasena', 'contraseña', 'clave123', 'partner123',
       'qwerty123', 'abc12345', 'servycloud', 'servypartner',
-      'ingcloud', 'ingcloud2024'
+      'ingcloud', 'ingcloud2024',
+      '123456789012', '123412341234', 'password1234', 'contrasena123'
     ];
 
     /* ---------- CHECKS_CLAVE · FUENTE ÚNICA (correcciones 12) --
-       Las cinco reglas de fuerza CON SU TEXTO: la lista la
-       pintan el Perfil (campo «Nueva clave») y la recuperación
-       del LOGIN — el mismo componente (.clave-checks del Core
-       + este array), cero duplicado (orden del dueño). */
+       La regla de fuerza CON SU TEXTO: la lista la pinta el
+       Perfil (campo «Nueva clave») — el login NO muestra checks
+       desde las correcciones 23 (orden del dueño: la pantalla
+       principal no revela la política). Mismo componente
+       (.clave-checks del Core + este array), cero duplicado. */
     var CHECKS_CLAVE = [
-      { regla: 'longitud',  texto: 'Mínimo 8 caracteres' },
-      { regla: 'mayuscula', texto: 'Mayúscula' },
-      { regla: 'minuscula', texto: 'Minúscula' },
-      { regla: 'numero',    texto: 'Número' },
-      { regla: 'simbolo',   texto: 'Símbolo' }
+      { regla: 'longitud',  texto: 'Mínimo 12 caracteres' }
     ];
 
     /* ---------- checksClaveHtml · PLANTILLA ÚNICA (correcciones
@@ -147,18 +144,18 @@
     /* ============================================================
        FLUJO CLAVE (Tanda 1) · write-only: la clave guardada
        JAMÁS viaja al teléfono. La nueva se pide UNA sola vez
-       (orden del dueño) y las CINCO REGLAS DE FUERZA encienden
-       los checks debajo del campo. El resultado lleva SIEMPRE
-       las checks para que la pantalla las pinte en vivo.
+       (orden del dueño). MODALIDAD NUEVA (correcciones 23): la
+       FRASE LARGA es la defensa — mínimo 12, máximo 64,
+       espacios permitidos, SIN composición; rechazo ligero de
+       la frase trivial (todos los caracteres iguales). El
+       resultado lleva SIEMPRE los checks para que la pantalla
+       los pinte (el Perfil conserva su check visual; el login
+       principal no muestra nada).
        ============================================================ */
     function validarClaveNueva(valorCrudo, correo) {
       var v = String(valorCrudo == null ? '' : valorCrudo).trim();
       var checks = {
-        longitud:  v.length >= CLAVE_MIN,
-        mayuscula: /[A-Z]/.test(v),
-        minuscula: /[a-z]/.test(v),
-        numero:    /[0-9]/.test(v),
-        simbolo:   /[^A-Za-z0-9]/.test(v)
+        longitud: v.length >= CLAVE_MIN
       };
       var res = { ok: true, valor: v, checks: checks };
 
@@ -172,6 +169,11 @@
       if (CLAVE_PROHIBIDAS.indexOf(v.toLowerCase()) !== -1) {
         res.ok = false; res.prohibida = true; return res;
       }
+      var trivial = true;
+      for (var i = 1; i < v.length; i++) {
+        if (v.charAt(i) !== v.charAt(0)) { trivial = false; break; }
+      }
+      if (trivial) { res.ok = false; res.trivial = true; return res; }
       for (var k in checks) {
         if (Object.prototype.hasOwnProperty.call(checks, k) && !checks[k]) {
           res.ok = false; res.falta = k; return res;
@@ -201,6 +203,7 @@
       if (res.corta)       return t.errCorta;
       if (res.igualCorreo) return t.errIgualCorreo;
       if (res.prohibida)   return t.errProhibida;
+      if (res.trivial)     return t.errTrivial;
       if (res.falta) {
         return t.errFalta
           ? String(t.errFalta).replace('{regla}', textoRegla(res.falta))
@@ -249,4 +252,3 @@
     };
 
   })();
-

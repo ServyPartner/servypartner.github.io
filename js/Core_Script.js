@@ -1,5 +1,3 @@
-
-
   /* ============================================================
      PARTNER · la SESIÓN del partner (Tanda 2). La PANTALLA de
      acceso vive en Login_Script.html (window.Login —
@@ -94,15 +92,18 @@
         (cola ? '<span class="header-marca-partner">' + _esc_(cola) + '</span>' : '');
     }
 
-    /* ============================================================
+  /* ============================================================
        GUARDAR SESIÓN (correcciones 12) · el éxito del LOGIN —
        que vive en Login_Script.html (window.Login) — entrega
        AQUÍ el TOKEN LIGADO + la identidad:
        · EL TOKEN LIGADO manda desde ahora: el idPartner de
          todas las acciones lo pone la puerta del backend DESDE
          el token (nunca el cliente).
-       · La identidad se sella en sessionStorage (muere al
-         cerrar la app — acta) y avisa con partner:sesion.
+       · La identidad se sella en localStorage (correcciones 23:
+         token + partner SOBREVIVEN al cierre — el TTL real de
+         6h deslizantes manda el servidor; restaurarSesion
+         reabre la app sin pedir la frase) y avisa con
+         partner:sesion.
        · La cache del perfil nace limpia: los datos que llegan
          son de ESTA sesión (otro partner en este dispositivo
          no hereda nada).
@@ -120,7 +121,12 @@
         nombre: String(p.nombre || '').trim(),
         avatar: String(p.avatar || '').trim()
       };
-      try { sessionStorage.setItem(KEY_SESION, JSON.stringify(actual)); } catch (_) {}
+      try {
+        localStorage.setItem(KEY_SESION, JSON.stringify({
+          token:   String(data.token),
+          partner: actual
+        }));
+      } catch (_) {}
 
       try {
         document.dispatchEvent(new CustomEvent('partner:sesion', { detail: { partner: actual } }));
@@ -130,19 +136,76 @@
     }
 
     /* ============================================================
+       RESTAURAR SESIÓN (correcciones 23, orden del dueño: «no
+       hacerlo tan frustrante para el usuario cuando tiene que
+       entrar y salir varias veces en poco tiempo») · el ARRANQUE
+       la llama ANTES de pintar el acceso:
+       · hay sesión guardada (localStorage) → la app abre YA
+         (abrirEsqueleto) con el token guardado y revalida EN
+         SEGUNDO PLANO con un perfil MUDO: el TTL de 6h
+         deslizantes se renueva con esa misma llamada y el
+         perfil fresco alimenta la caché local (L2). Si el token
+         ya murió (6h sin uso · limpiarTodo() del dueño ·
+         cierre de sesión en otro dispositivo), la puerta
+         responde SESION_SIN_PARTNER y postBackend llama
+         sesionExpirada() sola: la pantalla de acceso vuelve sin
+         que nadie toque nada.
+       · no hay sesión guardada → false y el arranque pinta el
+         acceso como siempre.
+       Devuelve true si abrió la app con sesión restaurada.
+       ============================================================ */
+    function restaurarSesion() {
+      var guardada = null;
+      try {
+        guardada = JSON.parse(localStorage.getItem(KEY_SESION) || 'null');
+      } catch (_) {}
+
+      if (!guardada || !guardada.token || !guardada.partner ||
+          !guardada.partner.id) {
+        return false;
+      }
+
+      window.TOKEN_SESION = String(guardada.token);
+      actual = {
+        id:     String(guardada.partner.id),
+        nombre: String(guardada.partner.nombre || '').trim(),
+        avatar: String(guardada.partner.avatar || '').trim()
+      };
+
+      abrirEsqueleto();
+
+      /* Revalidación MUDA en segundo plano (perfil — idempotente
+         con reintento). Nada de pantallas de error aquí: si la
+         red falta, la app queda abierta con lo local y el
+         siguiente POST real hablará. */
+      postBackend('perfil', {}, { mudo: true })
+        .then(function (res) {
+          if (res && res.perfil && actual) {
+            cachePerfilGuardar(actual.id, res.perfil);
+          }
+        })
+        .catch(function () {});
+
+      return true;
+    }
+
+    /* ============================================================
        SESIÓN EXPIRADA / CERRAR SESIÓN (Tanda 2)
        SESION_SIN_PARTNER (la puerta respondió que el token ya
        no lleva ligazón) y el «Cambiar de partner» del menú
-       vuelven AQUÍ: la pantalla de acceso, limpia. cerrarSesion
-       además MATA el token ligado en el servidor (fire-and-
-       forget: si falla, el token expira solo). La cache del
-       perfil muere con la sesión: otro partner en este
-       dispositivo no hereda datos que no son suyos.
+       vuelven AQUÍ: la pantalla de acceso, limpia. Correcciones
+       23: la sesión muere TAMBIÉN en localStorage (la bolsa que
+       restaurarSesion leería). cerrarSesion además MATA el
+       token ligado en el servidor (fire-and-forget: si falla,
+       el token expira solo). La cache del perfil muere con la
+       sesión: otro partner en este dispositivo no hereda datos
+       que no son suyos.
        ============================================================ */
     function sesionExpirada() {
       actual = null;
       window.TOKEN_SESION = '';
-      try { sessionStorage.removeItem(KEY_SESION); } catch (_) {}
+      try { localStorage.removeItem(KEY_SESION); } catch (_) {}
+      try { sessionStorage.removeItem(KEY_SESION); } catch (_) {}  /* aseo del nombre viejo */
       cachePerfilLimpiar();
 
       var footer = document.getElementById('podioFooter');
@@ -191,6 +254,7 @@
       cerrarSesion:     cerrarSesion,
       sesionExpirada:   sesionExpirada,
       guardarSesion:    guardarSesion,
+      restaurarSesion:  restaurarSesion,
       abrirEsqueleto:   abrirEsqueleto,
       pintarMarcaHeader: pintarMarcaHeader,
       cachePerfil: {
@@ -371,20 +435,29 @@
         : Promise.resolve();
 
       pre.then(function () {
-        /* CADA carga abre en la pantalla de ACCESO (acta):
-           el lienzo entra primero (cabecera + área + footer),
+        /* El lienzo entra primero (cabecera + área + footer) y
            se pinta la MARCA de la cabecera (ServyPartner con
-           los colores oficiales), cerrarSesion limpia cualquier
-           sesión local y monta el ACCESO (correo + clave). */
+           los colores oficiales). Correcciones 23: si hay sesión
+           guardada la app REABRE SIN pedir la frase
+           (restaurarSesion — revalidación muda en segundo
+           plano); si no la hay, el ACCESO se pinta como siempre
+           (correo + clave). */
         inyectarLienzo();
         if (window.Partner &&
             typeof window.Partner.pintarMarcaHeader === 'function') {
           window.Partner.pintarMarcaHeader();
         }
+
+        var restauro = false;
         if (window.Partner &&
+            typeof window.Partner.restaurarSesion === 'function') {
+          restauro = window.Partner.restaurarSesion();
+        }
+        if (!restauro && window.Partner &&
             typeof window.Partner.cerrarSesion === 'function') {
           window.Partner.cerrarSesion();
         }
+
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
             avisarAlPadre();
@@ -405,4 +478,3 @@
     }
 
   })();
-
