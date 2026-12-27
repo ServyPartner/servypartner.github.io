@@ -3,17 +3,19 @@
 ARCHIVO:         Login_CSS.html
 PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Pantalla de ACCESO (login): montaje exclusivo —
-                 fondo AZUL DEL PRELOADER (#60A5FA → #93C5FD),
-                 contenedor 1 transparente con el wordmark al 20%,
-                 contenedor 2 = TARJETA BLANCA desde el 30% con la
-                 cabecera (título + subtítulo) y los componentes de
-                 cada vista, SIN validaciones visuales, SIN
-                 cronómetro (correcciones 23). El formulario viste
-                 las clases centrales (Core + Tipografia_CSS); los
-                 ERRORES viajan en la píldora .avisoError
-                 (Core_CSS · Tipografia_CSS · Global_Script,
-                 correcciones 17).
-VERSIÓN:         2.0
+                 fondo AZUL DEL PRELOADER (#60A5FA → #93C5FD,
+                 franjas arriba/abajo incluidas), UN SOLO
+                 CONTENEDOR: la TARJETA BLANCA con el wordmark
+                 .tituloApp DENTRO (32px, mitades
+                 .header-marca-servy / .header-marca-partner) y las
+                 cinco vistas (acceso · recuperación · cambio
+                 obligatorio). Espaciados ordenados por el dueño
+                 (cabecera→campo 24px · campo→enlace 16px). El
+                 formulario viste las clases centrales (Core +
+                 Tipografia_CSS); los ERRORES viajan en la píldora
+                 .avisoError (Core_CSS · Tipografia_CSS ·
+                 Global_Script, correcciones 17).
+VERSIÓN:         2.1
 DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
                  Tipografia_CSS.html (la letra), Login_Script.html
 ════════════════════════════════════════════════════════════════════*/
@@ -27,15 +29,30 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
   body.en-acceso .filtros-wrap { display: none; }
 
   /* ============================================================
-     EL FONDO DEL ACCESO · EL AZUL DEL PRELOADER (correcciones
-     23, orden del dueño: «quiero el color azul del preloader de
+     LAS FRANJAS · AZUL DEL PRELOADER (correcciones 23-v2, orden
+     del dueño: «la franja de arriba y la de abajo deben ir del
+     mismo color que lo tiene el preloader para que se vea toda
+     la pantalla completa dibujada»). El COLOR DE CHROME lo
+     pinta el meta theme-color (arriba y abajo en Android/PWA) —
+     Login_Script lo lleva a #60A5FA al montar el acceso y lo
+     devuelve a #ECF1FD al salir. Aquí se tiñe el DOCUMENTO
+     (el blanco azulado is-mobile se reserva para la app): el
+     rebote del scroll y cualquier resquicio quedan del MISMO
+     azul que el lienzo.
+     ============================================================ */
+  body.en-acceso {
+    background-color: #60A5FA !important;
+    background-image: none !important;
+  }
+
+  /* ============================================================
+     EL FONDO DEL ACCESO · EL AZUL DEL PRELOADER (ronda 23,
+     orden del dueño: «quiero el color azul del preloader de
      fondo»). El gradiente es EL MISMO del cromo de GitHub Pages
      (GitHub_Cromo.css del espejo): #60A5FA → #93C5FD. Pinta el
      LIENZO (.area-contenido) mientras la clase en-acceso vive —
      el blanco y la banda #DBEAFE de la app vuelven solos al
      abrir la sesión (la transición del lienzo lo desvanece).
-     El LIENZO en sí NO se toca: la pintura solo existe mientras
-     dura el acceso.
      ============================================================ */
   body.en-acceso .area-contenido {
     background-color: #60A5FA;
@@ -44,19 +61,16 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
   }
 
   /* ============================================================
-     MONTAJE DE LA PANTALLA · DOS CONTENEDORES sobre el azul
-     (correcciones 23, orden del dueño):
-     · CONTENEDOR 1 — el wordmark, SIN FONDO (transparente),
-       ubicado AL 20% de la pantalla, FIJO.
-     · CONTENEDOR 2 — la TARJETA BLANCA con todo lo demás (las
-       dos vistas), COMIENZA AL 30% de la pantalla, FIJO.
-     Los anclas NO dependen del contenido: al alternar vistas
-     cada elemento cambia DENTRO de su bloque y NADA se
-     re-centra (IM 1). El scroll solo entra como salvavidas si
-     un contenido crece más que su bloque (teclado abierto,
-     pantallas bajas) — y scrollea SIN mover las anclas: nada
-     se corta, nada se mueve. SIN SCROLL VISIBLE (orden del
-     dueño): la barra nunca se ve.
+     EL CONTENEDOR ÚNICO · LA TARJETA BLANCA (correcciones 23-v2,
+     orden del dueño: «elimina el primer contenedor y el texto
+     ServyPartner debe estar dentro del segundo contenedor, que
+     se convierte en el primer y único contenedor»). COMIENZA AL
+     30% de la pantalla, FIJO: el contenido crece y mengua HACIA
+     ABAJO desde el ancla y la pantalla no se re-centra al
+     alternar vistas. Fondo blanco, esquinas redondeadas y
+     sombra suave sobre el azul. El scroll solo entra como
+     salvavidas (teclado abierto, pantallas bajas) y SIN BARRA
+     VISIBLE (orden del dueño).
      ============================================================ */
   .acceso-wrap {
     position: relative;
@@ -67,13 +81,6 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
   }
   .acceso-wrap::-webkit-scrollbar { display: none; }
 
-  /* EL CONTENEDOR 2 · LA TARJETA BLANCA. COMIENZA AL 30% de la
-     pantalla, FIJO: las vistas crecen y menguan HACIA ABAJO
-     desde el ancla y la pantalla no se re-centra al alternar.
-     Fondo blanco, esquinas redondeadas y sombra suave — el
-     formulario respira DENTRO de la tarjeta a un ancho cómodo
-     (el centro horizontal es el clásico auto con ambos lados
-     fijados). */
   .acceso-caja {
     position: absolute;
     top: 30%;
@@ -89,39 +96,33 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
     flex-direction: column;
   }
 
-  /* EL CONTENEDOR 1 · el wordmark · el título .tituloApp
-     (Servy + Partner), TRANSPARENTE (orden del dueño: el primer
-     contenedor no lleva fondo — flota sobre el azul).
-     CENTRADO horizontalmente por la propia clase central.
-     UBICADO AL 20% de la pantalla, FIJO: fuera de toda caja,
-     anclado porcentualmente — NADA de lo que ocurra debajo lo
-     mueve (el dueño: «es el protagonista de Login»). Sobre el
-     azul del preloader las mitades visten BLANCO: la cola con
-     aire (blanco translúcido) para mantener la dualidad del
-     wordmark — el azul original se reservó para el fondo y el
-     gris del lienzo no contrasta ahí. */
+  /* EL WORDMARK DENTRO DE LA TARJETA (correcciones 23-v2):
+     «ServyPartner» a un tamaño MÁS GRANDE (32px — la clase
+     .tituloApp trae los 24px del token y aquí se levanta), el
+     layout centrado de .tituloApp y el color de las mitades de
+     la cabecera (.header-marca-servy azul oficial ·
+     .header-marca-partner gris — Tipografia_CSS v1.4, cero
+     colores nuevos). Primer hijo de la tarjeta: nada flota ya
+     fuera del contenedor. */
   .acceso-marca {
-    position: absolute;
-    top: 20%;
-    left: 20px;
-    right: 20px;
-    margin: 0;
+    margin: 0 0 22px;
+    font-size: 32px;
   }
-  .acceso-marca .tituloApp-servy { color: #ffffff; }
-  .acceso-marca .tituloApp-cola  { color: rgba(255, 255, 255, 0.78); }
 
   /* ============================================================
-     LA CABECERA DE CADA VISTA · título + subtítulo DENTRO del
-     contenedor 2 (orden del dueño, correcciones 23: «ponle un
-     título y subtítulo al segundo contenedor»). El ACCESO abre
-     con «Iniciar sesión»; el CAMBIO OBLIGATORIO del primer
-     ingreso abre con «Crea tu clave nueva» + la nota de la
-     política (el usuario ya está autenticado — aquí sí se le
-     habla claro). Las letras son las MAESTRAS centrales
-     (.titulo · .textoSecundario — cero tipografía nueva).
+     LA CABECERA DE CADA VISTA · título + subtítulo (orden del
+     dueño, ronda 23: «ponle un título y subtítulo al
+     contenedor»). El ACCESO abre con «Iniciar sesión»; la
+     recuperación abre con SU título por paso; el cambio
+     obligatorio abre con «Crea tu clave nueva» + la nota de la
+     política. ESPACIO ORDENADO (23-v2: «dale espaciado entre el
+     subtítulo y el primer campo, están muy pegados»): 24px de
+     aire bajo la cabecera. Las letras son las MAESTRAS
+     centrales (.titulo · .textoSecundario — cero tipografía
+     nueva).
      ============================================================ */
   .acceso-cabecera {
-    margin: 0 0 18px;
+    margin: 0 0 24px;
   }
   .acceso-cabecera .acceso-titulo {
     margin: 0 0 5px;
@@ -131,10 +132,12 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
   }
 
   /* ============================================================
-     VISTAS · acceso (correo + frase) · cambio (clave nueva del
-     primer ingreso). Una sola visible; el flujo las alterna
-     (Login_Script). Cada vista respira con el .form-bloque del
-     reglamento (vive en el Core).
+     VISTAS · acceso (correo + frase) · recuperación (correo →
+     código → clave nueva — el OTP VUELVE, 23-v2, sin
+     cronómetro) · cambio (clave nueva del primer ingreso). Una
+     sola visible; el flujo las alterna (Login_Script). Cada
+     vista respira con el .form-bloque del reglamento (vive en
+     el Core).
      ============================================================ */
   .acceso-vista { display: flex; flex-direction: column; }
   .acceso-vista[hidden] { display: none; }
@@ -144,7 +147,9 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
      .textoSecundario cuando el campo está INACTIVO (vacío y sin
      foco — solo habla el placeholder) y .textoPrimario cuando
      está ACTIVO (escrito o enfocado). Mismos tokens del Core —
-     cero colores nuevos. El resto de la app no se toca.
+     cero colores nuevos. El resto de la app no se toca. (La
+     letra del TÍTULO de campo — .tituloCampo — vive CENTRAL en
+     Tipografia_CSS v1.4: #1f2937 por orden del dueño.)
      ============================================================ */
   .acceso-wrap .campoEditable {
     color: var(--color-textoSecundario);
@@ -155,13 +160,15 @@ DEPENDENCIAS:    Core_CSS.html (anatomía del formulario),
   }
 
   /* ============================================================
-     EL ENLACE DE REINICIO · «¿Olvidaste tu clave?» (correcciones
-     23: avisa el reinicio POR LA CENTRAL — ya no abre flujo
-     OTP). Tipografía central .enlacesOpciones del Core (el
-     mismo carril de enlaces); la fila lo pega al borde
-     derecho, bajo el campo.
+     FILAS DE ENLACES · «¿Olvidaste tu clave?» y los «Volver al
+     acceso» de la recuperación. Tipografía central
+     .enlacesOpciones del Core. ESPACIO ORDENADO (23-v2: «dale
+     espaciado entre el campo clave y la opción olvidaste tu
+     clave, para que se vea despegado»): 16px de aire sobre la
+     fila. La fila pega el enlace al borde derecho.
      ============================================================ */
   .acceso-enlace-fila {
     display: flex;
     justify-content: flex-end;
+    margin-top: 16px;
   }

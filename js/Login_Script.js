@@ -1,20 +1,35 @@
   /* ============================================================
-     LOGIN · pantalla de ACCESO + cambio obligatorio
-     La pintura y el flujo viven AQUÍ (correcciones 12); la
-     SESIÓN vive en window.Partner (Core_Script): el éxito del
-     login le entrega el token ligado y él abre el esqueleto.
+     LOGIN · pantalla de ACCESO + recuperación + cambio
+     obligatorio. La pintura y el flujo viven AQUÍ (correcciones
+     12); la SESIÓN vive en window.Partner (Core_Script): el
+     éxito del login le entrega el token ligado y él abre el
+     esqueleto.
      ============================================================ */
   window.Login = (function () {
 
     var el = {};
     var accesoEnCurso = false;
     var cambioEnCurso = false;
+    var recupEnCurso  = false;
+    var recupCorreo   = '';   /* el correo del flujo de recuperación */
     /* EL TOKEN RESTRINGIDO del primer ingreso (bandera primer):
        SOLO vive en memoria — nunca en sessionStorage ni
        localStorage. Si la app se recarga a mitad del cambio, el
        flujo vuelve a empezar desde el acceso. */
     var tokenPrimer = '';
     var correoPrimer = '';   /* el correo del flujo del cambio */
+
+    /* LAS FRANJAS (correcciones 23-v2, orden del dueño): arriba
+       y abajo de la pantalla visten EL AZUL DEL PRELOADER
+       mientras el login vive; al abrir la sesión vuelve el
+       blanco azulado de la Partner (#ECF1FD — correcciones 21). */
+    var TEMA_ACCESO = '#60A5FA';
+    var TEMA_APP    = '#ECF1FD';
+
+    function _tema_(color) {
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', color);
+    }
 
     function _esc_(texto) {
       return String(texto == null ? '' : texto)
@@ -23,11 +38,12 @@
     }
 
     /* ============================================================
-       EL TÍTULO · el wordmark .tituloApp del Core (Servy blanco
-       sobre el azul del preloader + cola translúcida — Login_CSS
-       v2.0 viste las mitades), pintado desde SISTEMA.identidad
-       (cero texto duro). Misma partida que la cabecera:
-       «Servy» + cola.
+       EL TÍTULO · el wordmark .tituloApp del Core. Desde las
+       correcciones 23-v2 (orden del dueño) las mitades visten
+       EL MISMO COLOR de la cabecera: .header-marca-servy (azul
+       oficial) + .header-marca-partner (gris) — Tipografia_CSS
+       v1.4, cero colores nuevos. Pintado desde SISTEMA.identidad
+       (cero texto duro).
        ============================================================ */
     function _marcaTitulo_() {
       var identidad = (window.SISTEMA && window.SISTEMA.identidad) || {};
@@ -35,23 +51,23 @@
       var idxCola  = marca.lastIndexOf('Partner');
       var idxCloud = marca.lastIndexOf('Cloud');
 
-      var html = '<span class="tituloApp-servy">' +
+      var html = '<span class="header-marca-servy">' +
         _esc_(marca.substring(0, idxCola > 0 ? idxCola : (idxCloud > 0 ? idxCloud : marca.length))) +
         '</span>';
       if (idxCola > 0) {
-        html += '<span class="tituloApp-cola">' + _esc_(marca.substring(idxCola)) + '</span>';
+        html += '<span class="header-marca-partner">' + _esc_(marca.substring(idxCola)) + '</span>';
       } else if (idxCola <= 0 && idxCloud > 0) {
-        html += '<span class="tituloApp-cola">' + _esc_(marca.substring(idxCloud)) + '</span>';
+        html += '<span class="header-marca-partner">' + _esc_(marca.substring(idxCloud)) + '</span>';
       }
       return html;
     }
 
     /* ============================================================
-       VISTAS · acceso · cambio obligatorio. Una sola visible
-       (correcciones 23): misma tarjeta blanca, cambia el
-       contenido según la pantalla y el proceso.
+       VISTAS · acceso · rec1 (correo) · rec2 (código) · rec3
+       (clave nueva) · cambio obligatorio. Una sola visible.
        ============================================================ */
-    var VISTAS = ['vistaAcceso', 'vistaCambio'];
+    var VISTAS = ['vistaAcceso', 'vistaRecup1', 'vistaRecup2',
+                  'vistaRecup3', 'vistaCambio'];
 
     function mostrarVista(id) {
       for (var i = 0; i < VISTAS.length; i++) {
@@ -86,7 +102,8 @@
     }
 
     /* Ciclo del botón principal: .procesando con spinner →
-       volver; el check de éxito lo usa el cambio obligatorio. */
+       volver; el check de éxito lo usan el cambio obligatorio y
+       el paso 3 de la recuperación. */
     function _ciclo_(btn, encender) {
       if (!btn) return;
       if (encender) {
@@ -99,12 +116,21 @@
       }
     }
 
+    /* ÉXITO del botón: píldora verde con el check cortado
+       (clase del Core) — el momento feliz de guardar. */
+    function _exitoBoton_(btn) {
+      if (!btn) return;
+      btn.classList.remove('procesando');
+      btn.classList.add('exito');
+      var check = btn.querySelector('.form-submit-check');
+      if (check) check.hidden = false;
+    }
+
     /* ============================================================
-       PINTAR EL ACCESO · DOS CONTENEDORES sobre el azul del
-       preloader (correcciones 23): contenedor 1 transparente con
-       el wordmark al 20% + contenedor 2 TARJETA BLANCA desde el
-       30% con la cabecera de cada vista y sus componentes. FUERA
-       la cabecera (body.en-acceso — Login_CSS). Textos de
+       PINTAR EL ACCESO · UN SOLO CONTENEDOR (correcciones 23-v2):
+       la TARJETA BLANCA abre con el wordmark DENTRO y debajo las
+       cinco vistas. FUERA la cabecera (body.en-acceso —
+       Login_CSS) y LAS FRANJAS al azul del preloader. Textos de
        SISTEMA.arranque — cero texto suelto.
        ============================================================ */
     function pintarAcceso() {
@@ -113,30 +139,31 @@
 
       /* El modo login se ENCIENDE aquí y lo apaga finAcceso()
          cuando la sesión abre: la cabecera no existe en un
-         login (orden del dueño). */
+         login (orden del dueño) y las franjas van al azul. */
       document.body.classList.add('en-acceso');
+      _tema_(TEMA_ACCESO);
 
       var arranque = (window.SISTEMA && window.SISTEMA.arranque) || {};
+      var rec = arranque.recuperar || {};
 
       area.innerHTML =
         '<div class="acceso-wrap">' +
 
-          /* EL CONTENEDOR 1 · el título AL 20% de la pantalla,
-             FIJO (correcciones 16): el ancla es porcentual y NO
-             depende del contenido — al alternar vistas NADA se
-             re-centra y el título NO se mueve. SIN FONDO
-             (correcciones 23): flota sobre el azul. */
-          '<div class="acceso-marca tituloApp" id="accesoMarca" role="heading" aria-level="1">' +
-            _marcaTitulo_() +
-          '</div>' +
-
+          /* EL CONTENEDOR ÚNICO · LA TARJETA BLANCA. */
           '<div class="acceso-caja">' +
 
+            /* EL WORDMARK DENTRO (correcciones 23-v2, orden del
+               dueño): «ServyPartner» a 32px con las mitades de
+               la cabecera — primer hijo de la tarjeta. */
+            '<div class="acceso-marca tituloApp" id="accesoMarca" role="heading" aria-level="1">' +
+              _marcaTitulo_() +
+            '</div>' +
+
             /* ---------- VISTA ACCESO · correo + frase ----------
-               LA CABECERA de la vista (correcciones 23):
-               «Iniciar sesión» + subtítulo. SIN checks de fuerza
-               (orden del dueño: no darle información al
-               atacante — la política la exige el backend). */
+               LA CABECERA: «Iniciar sesión» + subtítulo. SIN
+               checks de fuerza (orden del dueño: no darle
+               información al atacante — la política la exige el
+               backend). */
             '<form class="acceso-vista" id="vistaAcceso" novalidate>' +
               '<div class="acceso-cabecera">' +
                 '<h2 class="acceso-titulo titulo">' +
@@ -162,12 +189,12 @@
                   '<button type="button" class="ojito" id="ojitoAcceso" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
                 '</div>' +
 
-                /* RECUPERACIÓN murió (correcciones 23): el enlace
-                   avisa el REINICIO POR LA CENTRAL
-                   (crearAccesoPartner) en la píldora. */
+                /* LA RECUPERACIÓN POR OTP (correcciones 23-v2):
+                   el enlace abre los tres pasos dentro de la
+                   tarjeta. */
                 '<div class="acceso-enlace-fila">' +
-                  '<button type="button" class="enlacesOpciones" id="btnOlvidaste">' +
-                    _esc_(arranque.olvidaste || '¿Olvidaste tu clave?') +
+                  '<button type="button" class="enlacesOpciones" id="btnRecuperar">' +
+                    _esc_(rec.enlace || arranque.olvidaste || '¿Olvidaste tu clave?') +
                   '</button>' +
                 '</div>' +
 
@@ -179,13 +206,110 @@
               '</div>' +
             '</form>' +
 
+            /* ---------- RECUPERACIÓN · PASO 1 · el correo
+               registrado ---------- */
+            '<form class="acceso-vista" id="vistaRecup1" hidden novalidate>' +
+              '<div class="acceso-cabecera">' +
+                '<h2 class="acceso-titulo titulo">' +
+                  _esc_(rec.titulo1 || 'Recuperar clave') +
+                '</h2>' +
+              '</div>' +
+              '<div class="form-bloque">' +
+
+                '<div class="form-field" id="fieldRecupCorreo">' +
+                  '<input type="email" id="inputRecupCorreo" placeholder=" " class="form-input campoEditable" maxlength="100" autocomplete="email">' +
+                  '<label for="inputRecupCorreo" class="tituloCampo">' + _esc_(arranque.correo || 'Correo Electrónico') + '</label>' +
+                '</div>' +
+
+                '<button type="submit" class="form-submit botonPrimario" id="btnRecupEnviar" disabled>' +
+                  '<span class="form-submit-spinner" aria-hidden="true"></span>' +
+                  '<span class="form-submit-texto">' + _esc_(rec.enviarCodigo || 'Solicitar código') + '</span>' +
+                '</button>' +
+
+                '<div class="acceso-enlace-fila">' +
+                  '<button type="button" class="enlacesOpciones" id="btnVolver1">' +
+                    _esc_(rec.volver || 'Volver al acceso') +
+                  '</button>' +
+                '</div>' +
+
+              '</div>' +
+            '</form>' +
+
+            /* ---------- RECUPERACIÓN · PASO 2 · el código.
+               SIN CRONÓMETRO (correcciones 18, orden vigente). */
+            '<form class="acceso-vista" id="vistaRecup2" hidden novalidate>' +
+              '<div class="acceso-cabecera">' +
+                '<h2 class="acceso-titulo titulo">' +
+                  _esc_(rec.titulo2 || 'Código enviado') +
+                '</h2>' +
+                '<p class="acceso-subtitulo textoSecundario" id="recupNota">' +
+                  _esc_(rec.nota2 || 'Enviamos un código de 6 dígitos a {correo}.') +
+                '</p>' +
+              '</div>' +
+              '<div class="form-bloque">' +
+
+                '<div class="form-field" id="fieldRecupCodigo">' +
+                  '<input type="text" id="inputRecupCodigo" placeholder=" " class="form-input campoEditable" maxlength="6" inputmode="numeric" autocomplete="one-time-code">' +
+                  '<label for="inputRecupCodigo" class="tituloCampo">' + _esc_(rec.codigo || 'Ingresar Código') + '</label>' +
+                '</div>' +
+
+                '<button type="submit" class="form-submit botonPrimario" id="btnRecupVerificar" disabled>' +
+                  '<span class="form-submit-spinner" aria-hidden="true"></span>' +
+                  '<span class="form-submit-texto">' + _esc_(rec.verificar || 'Verificar código') + '</span>' +
+                '</button>' +
+
+                '<div class="acceso-enlace-fila">' +
+                  '<button type="button" class="enlacesOpciones" id="btnVolver2">' +
+                    _esc_(rec.volver || 'Volver al acceso') +
+                  '</button>' +
+                '</div>' +
+
+              '</div>' +
+            '</form>' +
+
+            /* ---------- RECUPERACIÓN · PASO 3 · la clave nueva.
+               Aquí el usuario ya VERIFICÓ el código (está
+               autenticado): la nota SÍ muestra la política —
+               el MISMO texto del cambio obligatorio (cero texto
+               nuevo). SIN checks (orden del dueño). */
+            '<form class="acceso-vista" id="vistaRecup3" hidden novalidate>' +
+              '<div class="acceso-cabecera">' +
+                '<h2 class="acceso-titulo titulo">' +
+                  _esc_(rec.titulo3 || 'Nueva clave') +
+                '</h2>' +
+                '<p class="acceso-subtitulo textoSecundario">' +
+                  _esc_(arranque.cambioNota || 'Mínimo 12 caracteres. Puedes usar espacios y hacer una frase fácil de recordar.') +
+                '</p>' +
+              '</div>' +
+              '<div class="form-bloque">' +
+
+                '<div class="form-field" id="fieldRecupClave">' +
+                  '<input type="password" id="inputRecupClave" placeholder=" " class="form-input campoEditable con-ojo" maxlength="64" autocomplete="new-password">' +
+                  '<label for="inputRecupClave" class="tituloCampo">' + _esc_(rec.nuevaClave || 'Nueva clave') + '</label>' +
+                  '<button type="button" class="ojito" id="ojitoRecup" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
+                '</div>' +
+
+                '<button type="submit" class="form-submit botonPrimario" id="btnRecupGuardar" disabled>' +
+                  '<span class="form-submit-spinner" aria-hidden="true"></span>' +
+                  '<span class="form-submit-texto">' + _esc_(rec.guardar || 'Guardar clave') + '</span>' +
+                  '<span class="form-submit-check" data-glifo="check" aria-hidden="true" hidden></span>' +
+                '</button>' +
+
+                '<div class="acceso-enlace-fila">' +
+                  '<button type="button" class="enlacesOpciones" id="btnVolver3">' +
+                    _esc_(rec.volver || 'Volver al acceso') +
+                  '</button>' +
+                '</div>' +
+
+              '</div>' +
+            '</form>' +
+
             /* ---------- VISTA CAMBIO · clave nueva del primer
-               ingreso (correcciones 23) ----------
+               ingreso (ronda 23) ----------
                La MISMA tarjeta, OTRO contenido. La nota SÍ
                muestra la política: el usuario ya está
-               autenticado con la frase temporal (aquí no hay
-               atacante a ciegas — es el panel de su propia
-               clave). El token restringido viaja desde memoria. */
+               autenticado con la frase temporal. El token
+               restringido viaja desde memoria. */
             '<form class="acceso-vista" id="vistaCambio" hidden novalidate>' +
               '<div class="acceso-cabecera">' +
                 '<h2 class="acceso-titulo titulo">' +
@@ -220,7 +344,7 @@
     }
 
     /* ============================================================
-       ENGANCHES · un solo pase para las dos vistas.
+       ENGANCHES · un solo pase para las cinco vistas.
        ============================================================ */
     function enganchar() {
       var area = document.getElementById('pantallaArea');
@@ -234,7 +358,24 @@
         iClave:   area.querySelector('#inputAccesoClave'),
         ojitoAcceso: area.querySelector('#ojitoAcceso'),
         btnEntrar:area.querySelector('#btnAccesoEntrar'),
-        btnOlvidaste: area.querySelector('#btnOlvidaste'),
+        btnRecuperar: area.querySelector('#btnRecuperar'),
+        vistaRecup1: area.querySelector('#vistaRecup1'),
+        fRecCorreo:  area.querySelector('#fieldRecupCorreo'),
+        iRecCorreo:  area.querySelector('#inputRecupCorreo'),
+        btnRecEnviar:area.querySelector('#btnRecupEnviar'),
+        btnVolver1:  area.querySelector('#btnVolver1'),
+        vistaRecup2: area.querySelector('#vistaRecup2'),
+        fRecCodigo:  area.querySelector('#fieldRecupCodigo'),
+        iRecCodigo:  area.querySelector('#inputRecupCodigo'),
+        btnRecVerificar: area.querySelector('#btnRecupVerificar'),
+        btnVolver2:  area.querySelector('#btnVolver2'),
+        vistaRecup3: area.querySelector('#vistaRecup3'),
+        recupNota:   area.querySelector('#recupNota'),
+        fRecClave:   area.querySelector('#fieldRecupClave'),
+        iRecClave:   area.querySelector('#inputRecupClave'),
+        ojitoRecup:  area.querySelector('#ojitoRecup'),
+        btnRecGuardar: area.querySelector('#btnRecupGuardar'),
+        btnVolver3:  area.querySelector('#btnVolver3'),
         vistaCambio: area.querySelector('#vistaCambio'),
         fCambio:  area.querySelector('#fieldCambioClave'),
         iCambio:  area.querySelector('#inputCambioClave'),
@@ -274,13 +415,64 @@
         iniciarSesion();
       });
 
-      /* EL ENLACE DE REINICIO (correcciones 23): píldora
-         informativa — la central crea el acceso nuevo. Sin
-         limpieza de campos: no es un error del acceso. */
-      el.btnOlvidaste.addEventListener('click', function () {
-        var arranque = (window.SISTEMA && window.SISTEMA.arranque) || {};
-        window.avisoError(arranque.avisoCentral ||
-          'Pide una clave temporal al centro ServyPartner; entra con ella y crea tu clave nueva.');
+      /* EL ENLACE DE RECUPERACIÓN (correcciones 23-v2): abre el
+         paso 1 dentro de la tarjeta; el correo ya escrito en el
+         login viaja prellenado. */
+      el.btnRecuperar.addEventListener('click', function () {
+        el.iRecCorreo.value = String(el.iCorreo.value || '').trim();
+        el.fRecCorreo.classList.toggle('activo', !!el.iRecCorreo.value);
+        _puertaRecEnviar_();
+        mostrarVista('vistaRecup1');
+        try { el.iRecCorreo.focus(); } catch (_) {}
+      });
+
+      /* ---------- RECUPERACIÓN · PASO 1 ---------- */
+      vigiar(el.iRecCorreo, el.fRecCorreo, function () {
+        _puertaRecEnviar_();
+      });
+      _puertaRecEnviar_();  /* estado inicial: botón INACTIVO */
+
+      el.vistaRecup1.addEventListener('submit', function (e) {
+        e.preventDefault();
+        recupSolicitar();
+      });
+
+      el.btnVolver1.addEventListener('click', function () {
+        mostrarVista('vistaAcceso');
+        _puertaEntrar_();
+      });
+
+      /* ---------- RECUPERACIÓN · PASO 2 ---------- */
+      vigiar(el.iRecCodigo, el.fRecCodigo, function () {
+        _puertaRecVerificar_();
+      });
+      _puertaRecVerificar_();  /* estado inicial: botón INACTIVO */
+
+      el.vistaRecup2.addEventListener('submit', function (e) {
+        e.preventDefault();
+        recupVerificar();
+      });
+
+      el.btnVolver2.addEventListener('click', function () {
+        mostrarVista('vistaAcceso');
+        _puertaEntrar_();
+      });
+
+      /* ---------- RECUPERACIÓN · PASO 3 ---------- */
+      vigiar(el.iRecClave, el.fRecClave, function () {
+        _puertaRecGuardar_();
+      });
+      _engancharOjito_(el.ojitoRecup, el.iRecClave);
+      _puertaRecGuardar_();  /* estado inicial: botón INACTIVO */
+
+      el.vistaRecup3.addEventListener('submit', function (e) {
+        e.preventDefault();
+        recupGuardar();
+      });
+
+      el.btnVolver3.addEventListener('click', function () {
+        mostrarVista('vistaAcceso');
+        _puertaEntrar_();
       });
 
       /* ---------- CAMBIO OBLIGATORIO ---------- */
@@ -331,6 +523,33 @@
                                 String(el.iClave.value || '').length > 0);
     }
 
+    /* LAS PUERTAS DE LA RECUPERACIÓN: botones INACTIVOS hasta
+       que su dato pasa (correo válido · código de 6 dígitos ·
+       frase que pasa la política — aquí el usuario ya
+       verificó el código, así que la política se evalúa en
+       vivo con el validador central). */
+    function _puertaRecEnviar_() {
+      if (!el.btnRecEnviar || !el.iRecCorreo) return;
+      el.btnRecEnviar.disabled = !(
+        !recupEnCurso && _correoValido_(String(el.iRecCorreo.value || '').trim()));
+    }
+
+    function _puertaRecVerificar_() {
+      if (!el.btnRecVerificar || !el.iRecCodigo) return;
+      el.btnRecVerificar.disabled = !(
+        !recupEnCurso && /^\d{6}$/.test(String(el.iRecCodigo.value || '').trim()));
+    }
+
+    function _puertaRecGuardar_() {
+      if (!el.btnRecGuardar || !el.iRecClave) return;
+      var ok = false;
+      if (recupCorreo && !recupEnCurso) {
+        ok = !!window.Validaciones.validarClaveNueva(
+          el.iRecClave.value, recupCorreo).ok;
+      }
+      el.btnRecGuardar.disabled = !ok;
+    }
+
     /* EL GOBIERNO DEL BOTÓN GUARDAR (vista cambio, correcciones
        23): el usuario ya está autenticado — aquí la política se
        evalúa en vivo (mínimo 12 · no trivial · no igual al
@@ -374,6 +593,9 @@
     function _arranque_() {
       return (window.SISTEMA && window.SISTEMA.arranque) || {};
     }
+    function _rec_() {
+      return _arranque_().recuperar || {};
+    }
 
     /* ============================================================
        EL LOGIN · correo + frase → iniciarSesion. El backend
@@ -405,10 +627,11 @@
             throw new Error('ACCESO_INVALIDO');
           }
 
-          /* PRIMERLOGIN=SI (correcciones 23): el backend trae
-             el TOKEN RESTRINGIDO — la app abre la vista del
-             cambio obligatorio DENTRO de la misma tarjeta. El
-             token vive SOLO en memoria; la sesión NO abre aún. */
+          /* PRIMERLOGIN=TRUE (correcciones 23 · el cambio
+             obligatorio): el backend trae el TOKEN RESTRINGIDO —
+             la app abre la vista del cambio DENTRO de la misma
+             tarjeta. El token vive SOLO en memoria; la sesión
+             NO abre aún. */
           if (data.primerLogin) {
             tokenPrimer  = String(data.token || '');
             correoPrimer = correo;
@@ -457,6 +680,191 @@
     }
 
     /* ============================================================
+       RECUPERACIÓN · PASO 1 · pedir el código al correo
+       registrado (correcciones 23-v2, orden del dueño: el
+       partner recupera SOLO con OTP). Respuesta NEUTRA del
+       backend (sin pistas de reconocimiento): el éxito solo abre
+       el paso 2. SIN CRONÓMETRO (c18, orden vigente): la
+       respuesta ya no trae ttl.
+       ============================================================ */
+    function recupSolicitar() {
+      if (recupEnCurso) return;
+      var rec = _rec_();
+
+      recupCorreo = String(el.iRecCorreo.value || '').trim().toLowerCase();
+      if (!_correoValido_(recupCorreo)) {
+        window.avisoError(rec.errCorreo || 'Escribe un correo válido.');
+        return;
+      }
+
+      recupEnCurso = true;
+      _ciclo_(el.btnRecEnviar, true);
+
+      postBackend('recuperarClaveSolicitar', { correo: recupCorreo })
+        .then(function (data) {
+          recupEnCurso = false;
+          _ciclo_(el.btnRecEnviar, false);
+
+          /* El paso 2 habla del correo al que viajó el código. */
+          if (el.recupNota) {
+            el.recupNota.textContent =
+              String(rec.nota2 || 'Enviamos un código de 6 dígitos a {correo}.')
+                .replace('{correo}', recupCorreo);
+          }
+
+          el.iRecCodigo.value = '';
+          el.fRecCodigo.classList.remove('activo');
+          _puertaRecVerificar_();
+          mostrarVista('vistaRecup2');
+          try { el.iRecCodigo.focus(); } catch (_) {}
+        })
+        .catch(function (err) {
+          recupEnCurso = false;
+          _ciclo_(el.btnRecEnviar, false);
+          _puertaRecEnviar_();
+          window.avisoError(_errorRecup_(err));
+        });
+    }
+
+    /* PASO 2 · verificar el código. El éxito abre el paso 3. Un
+       código MUERTO (expiró o agotó sus 5 intentos) regresa al
+       paso 1 con el correo conservado — listo para pedir otro
+       (molde c18). */
+    function recupVerificar() {
+      if (recupEnCurso) return;
+      var rec = _rec_();
+      var codigo = String(el.iRecCodigo.value || '').trim();
+      if (!/^\d{6}$/.test(codigo)) {
+        window.avisoError(rec.errCodigoVacio || 'Escribe el código de 6 dígitos.');
+        return;
+      }
+
+      recupEnCurso = true;
+      _ciclo_(el.btnRecVerificar, true);
+
+      postBackend('recuperarClaveVerificar', { correo: recupCorreo, codigo: codigo })
+        .then(function (data) {
+          recupEnCurso = false;
+          _ciclo_(el.btnRecVerificar, false);
+
+          el.iRecClave.value = '';
+          el.fRecClave.classList.remove('activo');
+          _puertaRecGuardar_();
+          mostrarVista('vistaRecup3');
+          try { el.iRecClave.focus(); } catch (_) {}
+        })
+        .catch(function (err) {
+          recupEnCurso = false;
+          _ciclo_(el.btnRecVerificar, false);
+
+          var msg = String((err && err.message) || '');
+          if (msg === 'OTP_EXPIRADO' || msg === 'OTP_INTENTOS_AGOTADOS') {
+            /* El código MURIÓ: el paso 1 queda listo para pedir
+               otro — correo conservado y botón Solicitar código
+               despierto (molde c18). */
+            mostrarVista('vistaRecup1');
+            _puertaRecEnviar_();
+          }
+          window.avisoError(_errorRecup_(err));
+        });
+    }
+
+    /* PASO 3 · la clave nueva. La política se evalúa AQUÍ (el
+       usuario está autenticado por OTP — la píldora le dice qué
+       falta, con el POOL ÚNICO de avisos) y OTRA vez el backend
+       (espejo exacto). El éxito AVISA (píldora azul
+       .notificacionFlotante — window.avisoFlotante), limpia el
+       flujo y regresa al ACCESO para entrar con la clave nueva.
+       El backend — orden del dueño — apaga PRIMERLOGIN y deja
+       el acceso limpio de bloqueos. */
+    function recupGuardar() {
+      if (recupEnCurso) return;
+      var rec = _rec_();
+
+      var res = window.Validaciones.validarClaveNueva(
+        el.iRecClave.value, recupCorreo);
+      if (!res.ok) {
+        window.avisoError(
+          window.Validaciones.mensajeClave(res, _claves_()));
+        return;
+      }
+
+      recupEnCurso = true;
+      _ciclo_(el.btnRecGuardar, true);
+
+      postBackend('recuperarClaveGuardar', { correo: recupCorreo, claveNueva: res.valor })
+        .then(function (data) {
+          recupEnCurso = false;
+          _exitoBoton_(el.btnRecGuardar);
+
+          setTimeout(function () {
+            _ciclo_(el.btnRecGuardar, false);
+            recupCorreo = '';
+
+            /* El flujo muere limpio: campos vacíos y de vuelta
+               al ACCESO con el aviso azul del éxito. */
+            el.iRecCorreo.value = '';
+            el.fRecCorreo.classList.remove('activo');
+            el.iRecCodigo.value = '';
+            el.fRecCodigo.classList.remove('activo');
+            el.iRecClave.value = '';
+            el.fRecClave.classList.remove('activo');
+            _puertaRecEnviar_();
+            _puertaRecVerificar_();
+            _puertaRecGuardar_();
+            mostrarVista('vistaAcceso');
+            _limpiarAcceso_();
+            window.avisoFlotante(rec.exito ||
+              'Tu clave fue actualizada. Entra con tu clave nueva.');
+          }, 1100);
+        })
+        .catch(function (err) {
+          recupEnCurso = false;
+          _ciclo_(el.btnRecGuardar, false);
+          _puertaRecGuardar_();   /* el botón vuelve si la frase sigue pasando */
+          window.avisoError(_errorRecup_(err));
+        });
+    }
+
+    /* Los errores de la RECUPERACIÓN (23-v2): los textos salen
+       del POOL ÚNICO SISTEMA.claves (el mismo que pinta el
+       Perfil — correcciones 13: cero duplicado) y del pool
+       propio del flujo (SISTEMA.arranque.recuperar). */
+    function _errorRecup_(err) {
+      var msg = String((err && err.message) || '');
+      var arranque = _arranque_();
+      var rec = _rec_();
+      var claves = _claves_();
+
+      if (msg === 'CORREO_INVALIDO')           return rec.errCorreo;
+      if (msg === 'OTP_INVALIDO')              return rec.errCodigoFormato;
+      if (msg === 'OTP_EXPIRADO')              return rec.errExpirado;
+      if (msg === 'OTP_INCORRECTO')            return rec.errCodigo;
+      if (msg === 'OTP_INTENTOS_AGOTADOS')     return rec.errIntentos;
+      if (msg.indexOf('RATE_LIMIT') === 0)     return rec.errLimite;
+      if (msg === 'CAMPO_VACIO:claveNueva')    return claves.errVacia;
+      if (msg === 'CLAVE_DEBIL:longitud')      return claves.errCorta;
+      if (msg === 'CLAVE_DEBIL:trivial')       return claves.errTrivial;
+      if (msg.indexOf('CLAVE_DEBIL:') === 0) {
+        return claves.errFalta
+          ? String(claves.errFalta).replace('{regla}',
+              window.Validaciones.textoRegla(
+                msg.substring('CLAVE_DEBIL:'.length)))
+          : 'Falta: ' + window.Validaciones.textoRegla(
+              msg.substring('CLAVE_DEBIL:'.length));
+      }
+      if (msg === 'CLAVE_IGUAL_CORREO')        return claves.errIgualCorreo;
+      if (msg === 'CLAVE_PROHIBIDA')           return claves.errProhibida;
+      if (msg === 'LONGITUD_INVALIDA:claveNueva') return claves.errLarga;
+      if (msg === 'SIN_VERIFICACION_OTP')      return rec.errExpirado;
+      if (msg === 'SISTEMA_OCUPADO')           return claves.errOcupado;
+      if (msg === 'TIMEOUT') {
+        return arranque.accesoTardanza || 'El servidor tardó demasiado';
+      }
+      return arranque.accesoRed || 'No se pudo conectar';
+    }
+
+    /* ============================================================
        EL CAMBIO OBLIGATORIO (correcciones 23) · la frase
        definitiva del primer ingreso. La política se evalúa AQUÍ
        (el usuario está autenticado — la píldora le dice qué
@@ -481,13 +889,7 @@
       postBackend('cambiarClavePrimera', { claveNueva: res.valor })
         .then(function (data) {
           cambioEnCurso = false;
-
-          /* El ciclo de éxito del botón: píldora verde con
-             check (clase del Core) — luego, la app. */
-          el.btnGuardar.classList.remove('procesando');
-          el.btnGuardar.classList.add('exito');
-          var check = el.btnGuardar.querySelector('.form-submit-check');
-          if (check) check.hidden = false;
+          _exitoBoton_(el.btnGuardar);
 
           var sesion = data;
           setTimeout(function () {
@@ -552,10 +954,13 @@
 
     /* ============================================================
        FIN DEL MODO LOGIN · la cabecera vuelve (footer, marca y
-       menú de siempre). Lo llama window.Partner.abrirEsqueleto.
+       menú de siempre) y LA FRANJA regresa al blanco azulado de
+       la Partner (#ECF1FD — correcciones 21). Lo llama
+       window.Partner.abrirEsqueleto.
        ============================================================ */
     function finAcceso() {
       document.body.classList.remove('en-acceso');
+      _tema_(TEMA_APP);
     }
 
     return {
