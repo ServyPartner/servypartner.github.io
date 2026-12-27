@@ -1,9 +1,8 @@
   /* ============================================================
      LOGIN · pantalla de ACCESO + recuperación + cambio
-     obligatorio. La pintura y el flujo viven AQUÍ (correcciones
-     12); la SESIÓN vive en window.Partner (Core_Script): el
-     éxito del login le entrega el token ligado y él abre el
-     esqueleto.
+     obligatorio. La pintura y el flujo viven AQUÍ; la SESIÓN
+     vive en window.Partner (Core_Script): el éxito del login le
+     entrega el token ligado y él abre el esqueleto.
      ============================================================ */
   window.Login = (function () {
 
@@ -12,17 +11,18 @@
     var cambioEnCurso = false;
     var recupEnCurso  = false;
     var recupCorreo   = '';   /* el correo del flujo de recuperación */
-    /* EL TOKEN RESTRINGIDO del primer ingreso (bandera primer):
-       SOLO vive en memoria — nunca en sessionStorage ni
-       localStorage. Si la app se recarga a mitad del cambio, el
-       flujo vuelve a empezar desde el acceso. */
+    /* EL TOKEN RESTRINGIDO del primer ingreso: SOLO vive en
+       memoria — nunca en sessionStorage ni localStorage. Si la
+       app se recarga a mitad del cambio, el flujo vuelve a
+       empezar desde el acceso. */
     var tokenPrimer = '';
     var correoPrimer = '';   /* el correo del flujo del cambio */
 
-    /* LAS FRANJAS (correcciones 23-v2, orden del dueño): arriba
-       y abajo de la pantalla visten EL AZUL DEL PRELOADER
-       mientras el login vive; al abrir la sesión vuelve el
-       blanco azulado de la Partner (#ECF1FD — correcciones 21). */
+    /* LAS FRANJAS: el meta theme-color sube al AZUL DEL
+       PRELOADER mientras el login vive; al abrir la sesión
+       vuelve el blanco azulado de la Partner (#ECF1FD). El
+       degradado del lienzo y las franjas del cromo los viste
+       Login_CSS. */
     var TEMA_ACCESO = '#60A5FA';
     var TEMA_APP    = '#ECF1FD';
 
@@ -38,12 +38,11 @@
     }
 
     /* ============================================================
-       EL TÍTULO · el wordmark .tituloApp del Core. Desde las
-       correcciones 23-v2 (orden del dueño) las mitades visten
-       EL MISMO COLOR de la cabecera: .header-marca-servy (azul
-       oficial) + .header-marca-partner (gris) — Tipografia_CSS
-       v1.4, cero colores nuevos. Pintado desde SISTEMA.identidad
-       (cero texto duro).
+       EL TÍTULO · el wordmark .tituloApp del Core. Las mitades
+       visten EL MISMO COLOR de la cabecera: .header-marca-servy
+       (azul oficial) + .header-marca-partner (gris) — cero
+       colores nuevos. Pintado desde SISTEMA.identidad (cero
+       texto duro).
        ============================================================ */
     function _marcaTitulo_() {
       var identidad = (window.SISTEMA && window.SISTEMA.identidad) || {};
@@ -76,10 +75,10 @@
       }
     }
 
-    /* OJITO SOSTENIDO (orden del dueño, molde del Perfil):
-       pointerdown muestra, soltar/salir/cancelar oculta. Sin
-       toggle: ver mientras presionas. El long-press del móvil
-       no abre menú ni selección. */
+    /* OJITO SOSTENIDO (molde del Perfil): pointerdown muestra,
+       soltar/salir/cancelar oculta. Sin toggle: ver mientras
+       presionas. El long-press del móvil no abre menú ni
+       selección. */
     function _engancharOjito_(btn, input) {
       if (!btn || !input || btn.dataset.bound === '1') return;
       btn.dataset.bound = '1';
@@ -127,19 +126,17 @@
     }
 
     /* ============================================================
-       PINTAR EL ACCESO · UN SOLO CONTENEDOR (correcciones 23-v2):
-       la TARJETA BLANCA abre con el wordmark DENTRO y debajo las
-       cinco vistas. FUERA la cabecera (body.en-acceso —
-       Login_CSS) y LAS FRANJAS al azul del preloader. Textos de
-       SISTEMA.arranque — cero texto suelto.
+       PINTAR EL ACCESO · UN SOLO CONTENEDOR: la TARJETA BLANCA
+       abre con el wordmark DENTRO y debajo las cinco vistas. Se
+       enciende el modo login (body.en-acceso: fuera la cabecera,
+       franjas y fondo al azul — Login_CSS) y el meta theme-color
+       sube al azul. Textos de SISTEMA.arranque — cero texto
+       suelto.
        ============================================================ */
     function pintarAcceso() {
       var area = document.getElementById('pantallaArea');
       if (!area) return;
 
-      /* El modo login se ENCIENDE aquí y lo apaga finAcceso()
-         cuando la sesión abre: la cabecera no existe en un
-         login (orden del dueño) y las franjas van al azul. */
       document.body.classList.add('en-acceso');
       _tema_(TEMA_ACCESO);
 
@@ -152,18 +149,15 @@
           /* EL CONTENEDOR ÚNICO · LA TARJETA BLANCA. */
           '<div class="acceso-caja">' +
 
-            /* EL WORDMARK DENTRO (correcciones 23-v2, orden del
-               dueño): «ServyPartner» a 32px con las mitades de
-               la cabecera — primer hijo de la tarjeta. */
+            /* EL WORDMARK DENTRO de la tarjeta, primer hijo. */
             '<div class="acceso-marca tituloApp" id="accesoMarca" role="heading" aria-level="1">' +
               _marcaTitulo_() +
             '</div>' +
 
             /* ---------- VISTA ACCESO · correo + frase ----------
                LA CABECERA: «Iniciar sesión» + subtítulo. SIN
-               checks de fuerza (orden del dueño: no darle
-               información al atacante — la política la exige el
-               backend). */
+               checks de fuerza — la política la exige el
+               backend. */
             '<form class="acceso-vista" id="vistaAcceso" novalidate>' +
               '<div class="acceso-cabecera">' +
                 '<h2 class="acceso-titulo titulo">' +
@@ -180,18 +174,17 @@
                   '<label for="inputAccesoCorreo" class="tituloCampo">' + _esc_(arranque.correo || 'Correo Electrónico') + '</label>' +
                 '</div>' +
 
-                /* LA CLAVE nace INACTIVA (correcciones 14): la
-                   puerta la abre _puertaClave_() si y solo si el
-                   correo es válido — el input nace disabled. */
+                /* LA CLAVE nace INACTIVA: la puerta la abre
+                   _puertaClave_() si y solo si el correo es
+                   válido — el input nace disabled. */
                 '<div class="form-field" id="fieldAccesoClave">' +
                   '<input type="password" id="inputAccesoClave" placeholder=" " class="form-input campoEditable con-ojo" maxlength="64" autocomplete="current-password" disabled>' +
                   '<label for="inputAccesoClave" class="tituloCampo">' + _esc_(arranque.clave || 'Clave') + '</label>' +
                   '<button type="button" class="ojito" id="ojitoAcceso" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
                 '</div>' +
 
-                /* LA RECUPERACIÓN POR OTP (correcciones 23-v2):
-                   el enlace abre los tres pasos dentro de la
-                   tarjeta. */
+                /* LA RECUPERACIÓN POR OTP: el enlace abre los
+                   tres pasos dentro de la tarjeta. */
                 '<div class="acceso-enlace-fila">' +
                   '<button type="button" class="enlacesOpciones" id="btnRecuperar">' +
                     _esc_(rec.enlace || arranque.olvidaste || '¿Olvidaste tu clave?') +
@@ -236,7 +229,7 @@
             '</form>' +
 
             /* ---------- RECUPERACIÓN · PASO 2 · el código.
-               SIN CRONÓMETRO (correcciones 18, orden vigente). */
+               SIN CRONÓMETRO (regla vigente). */
             '<form class="acceso-vista" id="vistaRecup2" hidden novalidate>' +
               '<div class="acceso-cabecera">' +
                 '<h2 class="acceso-titulo titulo">' +
@@ -269,9 +262,9 @@
 
             /* ---------- RECUPERACIÓN · PASO 3 · la clave nueva.
                Aquí el usuario ya VERIFICÓ el código (está
-               autenticado): la nota SÍ muestra la política —
-               el MISMO texto del cambio obligatorio (cero texto
-               nuevo). SIN checks (orden del dueño). */
+               autenticado): la nota SÍ muestra la política — el
+               MISMO texto del cambio obligatorio (cero texto
+               nuevo). SIN checks. */
             '<form class="acceso-vista" id="vistaRecup3" hidden novalidate>' +
               '<div class="acceso-cabecera">' +
                 '<h2 class="acceso-titulo titulo">' +
@@ -305,8 +298,8 @@
             '</form>' +
 
             /* ---------- VISTA CAMBIO · clave nueva del primer
-               ingreso (ronda 23) ----------
-               La MISMA tarjeta, OTRO contenido. La nota SÍ
+               ingreso ---------- */
+            /* La MISMA tarjeta, OTRO contenido. La nota SÍ
                muestra la política: el usuario ya está
                autenticado con la frase temporal. El token
                restringido viaja desde memoria. */
@@ -385,8 +378,7 @@
 
       /* La letra del campo habla por estados: .activo cuando
          vive escrito (el CSS de Login_CSS viste los colores del
-         Core). Los errores viajan en la píldora .avisoError que
-         muere sola (correcciones 17). */
+         Core). Los errores viajan en la píldora .avisoError. */
       var vigiar = function (input, field, extra) {
         input.addEventListener('input', function () {
           field.classList.toggle('activo', !!String(input.value || '').trim());
@@ -395,10 +387,9 @@
       };
 
       /* ---------- ACCESO ---------- */
-      /* LA PUERTA (correcciones 14): cada tecla del CORREO abre
-         o cierra la CLAVE; nace cerrada (correo vacío). Cada
-         tecla reevalúa TAMBIÉN EL GOBIERNO del botón Entrar
-         (_puertaEntrar_). */
+      /* LA PUERTA: cada tecla del CORREO abre o cierra la CLAVE;
+         nace cerrada (correo vacío). Cada tecla reevalúa TAMBIÉN
+         EL GOBIERNO del botón Entrar (_puertaEntrar_). */
       vigiar(el.iCorreo, el.fCorreo, function () {
         _puertaClave_();
         _puertaEntrar_();
@@ -415,9 +406,9 @@
         iniciarSesion();
       });
 
-      /* EL ENLACE DE RECUPERACIÓN (correcciones 23-v2): abre el
-         paso 1 dentro de la tarjeta; el correo ya escrito en el
-         login viaja prellenado. */
+      /* EL ENLACE DE RECUPERACIÓN: abre el paso 1 dentro de la
+         tarjeta; el correo ya escrito en el login viaja
+         prellenado. */
       el.btnRecuperar.addEventListener('click', function () {
         el.iRecCorreo.value = String(el.iCorreo.value || '').trim();
         el.fRecCorreo.classList.toggle('activo', !!el.iRecCorreo.value);
@@ -495,12 +486,11 @@
       return !!(window.Validaciones && window.Validaciones.email(correo));
     }
 
-    /* LA PUERTA DE LA CLAVE (correcciones 14, orden del dueño):
-       el campo CLAVE está INACTIVO hasta que el CORREO es
-       válido — si y solo si. Si el correo vuelve a invalidarse,
-       la puerta se cierra (el campo conserva lo escrito). El
-       OJITO acompaña a la puerta: inactivo mientras esté
-       cerrada. */
+    /* LA PUERTA DE LA CLAVE: el campo CLAVE está INACTIVO hasta
+       que el CORREO es válido — si y solo si. Si el correo
+       vuelve a invalidarse, la puerta se cierra (el campo
+       conserva lo escrito). El OJITO acompaña a la puerta:
+       inactivo mientras esté cerrada. */
     function _puertaClave_() {
       if (!el.iClave || !el.ojitoAcceso) return;
       var abierta = _correoValido_(String(el.iCorreo.value || '').trim());
@@ -508,14 +498,12 @@
       el.ojitoAcceso.disabled = !abierta;
     }
 
-    /* EL GOBIERNO DEL BOTÓN ENTRAR (correcciones 17, orden del
-       dueño: «el boton entrar inicia inactivo»). Correcciones
-       23: SIN las reglas visuales — despertar con correo
-       válido + PUERTA abierta + frase escrita es TODO lo que la
-       pantalla revela; la política (12–64) la exige el backend
-       y al fallo responde EL MISMO aviso genérico (no darle
-       información al atacante). Vive a nivel del módulo: las
-       teclas lo llaman y los retornos de error lo REEVALÚAN. */
+    /* EL GOBIERNO DEL BOTÓN ENTRAR: nace INACTIVO y despierta
+       con correo válido + puerta abierta + frase escrita. Es TODO
+       lo que la pantalla revela; la política (12–64) la exige el
+       backend y al fallo responde EL MISMO aviso genérico. Vive a
+       nivel del módulo: las teclas lo llaman y los retornos de
+       error lo REEVALÚAN. */
     function _puertaEntrar_() {
       if (!el.btnEntrar || !el.iClave) return;
       el.btnEntrar.disabled = !(_correoValido_(el.iCorreo.value) &&
@@ -525,9 +513,9 @@
 
     /* LAS PUERTAS DE LA RECUPERACIÓN: botones INACTIVOS hasta
        que su dato pasa (correo válido · código de 6 dígitos ·
-       frase que pasa la política — aquí el usuario ya
-       verificó el código, así que la política se evalúa en
-       vivo con el validador central). */
+       frase que pasa la política — aquí el usuario ya verificó
+       el código, así que la política se evalúa en vivo con el
+       validador central). */
     function _puertaRecEnviar_() {
       if (!el.btnRecEnviar || !el.iRecCorreo) return;
       el.btnRecEnviar.disabled = !(
@@ -550,11 +538,11 @@
       el.btnRecGuardar.disabled = !ok;
     }
 
-    /* EL GOBIERNO DEL BOTÓN GUARDAR (vista cambio, correcciones
-       23): el usuario ya está autenticado — aquí la política se
-       evalúa en vivo (mínimo 12 · no trivial · no igual al
-       correo · no prohibida) con el validador central. El
-       botón nace INACTIVO y despierta cuando la frase pasa. */
+    /* EL GOBIERNO DEL BOTÓN GUARDAR (vista cambio): el usuario
+       ya está autenticado — aquí la política se evalúa en vivo
+       (mínimo 12 · no trivial · no igual al correo · no
+       prohibida) con el validador central. El botón nace
+       INACTIVO y despierta cuando la frase pasa. */
     function _puertaGuardar_() {
       if (!el.btnGuardar || !el.iCambio) return;
       var ok = false;
@@ -566,14 +554,11 @@
       el.btnGuardar.disabled = !ok;
     }
 
-    /* LA LIMPIEZA DEL ACCESO (correcciones 18, orden del dueño:
-       «al cerrarse el toast o darle click en la X, debe limpiar
-       los campos de clave y correo para que el usuario vuelva a
-       intentarlo»). La llaman los errores del ACCESO vía el
-       tercer argumento de window.avisoError (alCerrar — corre
-       con la ✕, con la expiración o cuando otra píldora
-       reemplaza a la viva): campos vacíos, puerta cerrada y el
-       botón Entrar INACTIVO de nuevo. */
+    /* LA LIMPIEZA DEL ACCESO: los errores del ACCESO le pasan a
+       window.avisoError el callback _limpiarAcceso_ (corre con la
+       ✕, con la expiración o cuando otra píldora reemplaza a la
+       viva): campos vacíos, puerta cerrada y el botón Entrar
+       INACTIVO de nuevo. */
     function _limpiarAcceso_() {
       if (!el.iCorreo || !el.iClave) return;
       el.iCorreo.value = '';
@@ -599,10 +584,10 @@
 
     /* ============================================================
        EL LOGIN · correo + frase → iniciarSesion. El backend
-       verifica (02 Datos.gs): el fallo es SIEMPRE el mismo
-       aviso genérico; el éxito trae O el TOKEN LIGADO (sesión)
-       O el TOKEN RESTRINGIDO del primer ingreso (primerLogin —
-       correcciones 23) y la identidad.
+       verifica (02 Datos.gs): el fallo es SIEMPRE el mismo aviso
+       genérico; el éxito trae O el TOKEN LIGADO (sesión) O el
+       TOKEN RESTRINGIDO del primer ingreso (primerLogin) y la
+       identidad.
        ============================================================ */
     function iniciarSesion() {
       if (accesoEnCurso) return;
@@ -627,11 +612,10 @@
             throw new Error('ACCESO_INVALIDO');
           }
 
-          /* PRIMERLOGIN=TRUE (correcciones 23 · el cambio
-             obligatorio): el backend trae el TOKEN RESTRINGIDO —
-             la app abre la vista del cambio DENTRO de la misma
-             tarjeta. El token vive SOLO en memoria; la sesión
-             NO abre aún. */
+          /* PRIMERLOGIN=TRUE (el cambio obligatorio): el backend
+             trae el TOKEN RESTRINGIDO — la app abre la vista del
+             cambio DENTRO de la misma tarjeta. El token vive SOLO
+             en memoria; la sesión NO abre aún. */
           if (data.primerLogin) {
             tokenPrimer  = String(data.token || '');
             correoPrimer = correo;
@@ -657,15 +641,12 @@
           var arranque = _arranque_();
           var msg = String((err && err.message) || '');
 
-          /* UN SOLO aviso para TODO fallo del acceso (orden del
-             dueño, correcciones 23: no darle información al
-             atacante — correo inexistente, frase mala, cuenta
-             bloqueada y tope de ritmo suenan IGUAL), con la
-             LIMPIEZA al cerrarse (correcciones 18). */
+          /* UN SOLO aviso para TODO fallo del acceso (correo
+             inexistente, frase mala, cuenta bloqueada y tope de
+             ritmo suenan IGUAL), con la LIMPIEZA al cerrarse. */
           if (msg === 'TIMEOUT') {
             /* El corte del timeout NO es culpa de la red del
-               usuario — el servidor tardó. Texto honesto propio
-               (correcciones 18). */
+               usuario — el servidor tardó. Texto honesto propio. */
             window.avisoError(arranque.accesoTardanza ||
               'El servidor tardó demasiado', null, _limpiarAcceso_);
           } else if (msg === 'RESPUESTA_NO_JSON' || /^HTTP_/.test(msg) ||
@@ -681,11 +662,9 @@
 
     /* ============================================================
        RECUPERACIÓN · PASO 1 · pedir el código al correo
-       registrado (correcciones 23-v2, orden del dueño: el
-       partner recupera SOLO con OTP). Respuesta NEUTRA del
-       backend (sin pistas de reconocimiento): el éxito solo abre
-       el paso 2. SIN CRONÓMETRO (c18, orden vigente): la
-       respuesta ya no trae ttl.
+       registrado. Respuesta NEUTRA del backend (sin pistas de
+       reconocimiento): el éxito solo abre el paso 2. SIN
+       CRONÓMETRO (regla vigente): la respuesta no trae ttl.
        ============================================================ */
     function recupSolicitar() {
       if (recupEnCurso) return;
@@ -728,8 +707,7 @@
 
     /* PASO 2 · verificar el código. El éxito abre el paso 3. Un
        código MUERTO (expiró o agotó sus 5 intentos) regresa al
-       paso 1 con el correo conservado — listo para pedir otro
-       (molde c18). */
+       paso 1 con el correo conservado — listo para pedir otro. */
     function recupVerificar() {
       if (recupEnCurso) return;
       var rec = _rec_();
@@ -761,7 +739,7 @@
           if (msg === 'OTP_EXPIRADO' || msg === 'OTP_INTENTOS_AGOTADOS') {
             /* El código MURIÓ: el paso 1 queda listo para pedir
                otro — correo conservado y botón Solicitar código
-               despierto (molde c18). */
+               despierto. */
             mostrarVista('vistaRecup1');
             _puertaRecEnviar_();
           }
@@ -775,8 +753,8 @@
        (espejo exacto). El éxito AVISA (píldora azul
        .notificacionFlotante — window.avisoFlotante), limpia el
        flujo y regresa al ACCESO para entrar con la clave nueva.
-       El backend — orden del dueño — apaga PRIMERLOGIN y deja
-       el acceso limpio de bloqueos. */
+       El backend apaga PRIMERLOGIN y deja el acceso limpio de
+       bloqueos. */
     function recupGuardar() {
       if (recupEnCurso) return;
       var rec = _rec_();
@@ -826,10 +804,10 @@
         });
     }
 
-    /* Los errores de la RECUPERACIÓN (23-v2): los textos salen
-       del POOL ÚNICO SISTEMA.claves (el mismo que pinta el
-       Perfil — correcciones 13: cero duplicado) y del pool
-       propio del flujo (SISTEMA.arranque.recuperar). */
+    /* Los errores de la RECUPERACIÓN: los textos salen del POOL
+       ÚNICO SISTEMA.claves (el mismo que pinta el Perfil — cero
+       duplicado) y del pool propio del flujo
+       (SISTEMA.arranque.recuperar). */
     function _errorRecup_(err) {
       var msg = String((err && err.message) || '');
       var arranque = _arranque_();
@@ -865,12 +843,12 @@
     }
 
     /* ============================================================
-       EL CAMBIO OBLIGATORIO (correcciones 23) · la frase
-       definitiva del primer ingreso. La política se evalúa AQUÍ
-       (el usuario está autenticado — la píldora le dice qué
-       falta, con el POOL ÚNICO de avisos) y OTRA vez el backend
-       (espejo exacto). El POST corre con el TOKEN RESTRINGIDO;
-       el éxito trae el TOKEN LIGADO y la sesión abre.
+       EL CAMBIO OBLIGATORIO · la frase definitiva del primer
+       ingreso. La política se evalúa AQUÍ (el usuario está
+       autenticado — la píldora le dice qué falta, con el POOL
+       ÚNICO de avisos) y OTRA vez el backend (espejo exacto). El
+       POST corre con el TOKEN RESTRINGIDO; el éxito trae el
+       TOKEN LIGADO y la sesión abre.
        ============================================================ */
     function cambiarClavePrimera() {
       if (cambioEnCurso || !tokenPrimer) return;
@@ -912,7 +890,7 @@
     /* Los errores del cambio obligatorio: el usuario está
        autenticado, así que AQUÍ SÍ se le dice qué falta — los
        textos salen del POOL ÚNICO SISTEMA.claves (el mismo que
-       pinta el Perfil, correcciones 13: cero duplicado). */
+       pinta el Perfil: cero duplicado). */
     function _errorCambio_(err) {
       var msg = String((err && err.message) || '');
       var arranque = _arranque_();
@@ -946,16 +924,14 @@
       if (msg === 'TIMEOUT') {
         return arranque.accesoTardanza || 'El servidor tardó demasiado';
       }
-      /* CORRECCIONES 20 · ERROR_INTERNO explícito: el error
-         interno del servidor NO se explica — cae al genérico
-         corto CON fallback. */
+      /* ERROR_INTERNO no se explica — cae al genérico corto. */
       return arranque.accesoRed || 'No se pudo conectar';
     }
 
     /* ============================================================
        FIN DEL MODO LOGIN · la cabecera vuelve (footer, marca y
        menú de siempre) y LA FRANJA regresa al blanco azulado de
-       la Partner (#ECF1FD — correcciones 21). Lo llama
+       la Partner (#ECF1FD). Lo llama
        window.Partner.abrirEsqueleto.
        ============================================================ */
     function finAcceso() {
