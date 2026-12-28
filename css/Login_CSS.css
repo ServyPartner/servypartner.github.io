@@ -12,7 +12,7 @@ RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
                  formulario viste las clases centrales (Core +
                  Tipografia_CSS); los ERRORES viajan en la píldora
                  .avisoError.
-VERSIÓN:         2.4
+VERSIÓN:         2.5
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
                  Login_Script.html · Telefono.html ·
                  Global_Menu_Script.html (window.Global.abrirLegal)
@@ -243,17 +243,28 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
   .acceso-soporte .acceso-soporte-titulo { margin: 0; }
   .acceso-soporte .acceso-soporte-sub { margin: 2px 0 0; }
-  /* EL BOTÓN SOPORTE · caja BLANCA local (correcciones 26, orden
-     del dueño: «debe ser de algún color secundario para que se
-     pueda notar, puede ser un poco blanco») — la voz sigue
-     viniendo de .botonSecundario (16px · 400 · 1.2 · -0.1px), el
-     color y el fondo visten aquí para que el botón se lea sobre
-     la zona translúcida. */
+  /* EL BOTÓN SOPORTE · caja BLANCA TRANSLÚCIDA local
+     (correcciones 26: que se note · correcciones 27, orden del
+     dueño: «el blanco es mu blanco, dale un poco de
+     transparencia» + «el alto del botón debe ser igual al alto
+     del botón cta (Entrar)») — el fondo baja a 0.65 y el ALTO
+     se iguala EN RUNTIME (Login_Script._igualarAltos_ mide el
+     Entrar y fija el min-height del Soporte: las voces difieren
+     por diseño del sistema — secundario 16px · primario 15px —
+     la caja no). El .botonSecundario ya centra con flex, así
+     que aquí NO se pisa el padding vertical. */
   .acceso-soporte-btn {
     flex-shrink: 0;
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.92);
-    border-color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.65);
+    border-color: rgba(255, 255, 255, 0.75);
+    /* EL PADDING VERTICAL SE PISA A 0: la caja central del
+       secundario (12px 24px — Core_CSS) vencería al min-height
+       del runtime; con el vertical a 0 el ALTO lo fija la
+       medida del Entrar (_igualarAltos_) y el flex centra la
+       letra. El horizontal queda intacto. */
+    padding-top: 0;
+    padding-bottom: 0;
     color: #1f2937 !important;
   }
 
@@ -288,4 +299,107 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   .acceso-error {
     margin: 8px 0 0;
     color: #dc2626;
+  }
+
+  /* ============================================================
+     EL SHEET LEGAL (correcciones 27 · orden 5: «el enlace
+     Privacidad y Términos no abre ningún sheet — aplícale esa
+     acción que muestre el sheet de cada uno»). Clases locales
+     del login con el MISMO look del sistema de sheets (overlay
+     oscuro + caja blanca que sube desde abajo, esquinas
+     arriba, scroll interno, botón close con glifo del sistema):
+     el login no carga las hojas del menú global. La caja sube
+     con translateY + opacity (.abierto), sale al revés
+     (Login_Script la desmonta tras 220ms). Ancho completo,
+     máx. 460px centrado, máx. 85% del alto con scroll interno
+     — el contenido largo (Términos) scrollea DENTRO.
+     ============================================================ */
+  .acceso-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .acceso-sheet-overlay.abierto { opacity: 1; }
+
+  .acceso-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    max-width: 460px;
+    max-height: 85%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.28);
+    transform: translateY(100%);
+    transition: transform 0.24s ease;
+    scrollbar-width: none;
+  }
+  .acceso-sheet::-webkit-scrollbar { display: none; }
+  .acceso-sheet-overlay.abierto .acceso-sheet { transform: translateY(0); }
+
+  .acceso-sheet-cerrar {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 50%;
+    color: #475569;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .acceso-sheet-cerrar svg { width: 16px; height: 16px; display: block; }
+
+  .acceso-sheet-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 40px 12px 0;
+  }
+  .acceso-sheet-cabecera .icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    background: var(--color-primario);
+    border-radius: 8px;
+    color: #ffffff;
+  }
+  .acceso-sheet-cabecera .icono svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  .acceso-sheet-cabecera .titulo { color: #1f2937; }
+
+  .acceso-sheet-cuerpo h3 {
+    margin: 14px 0 6px;
+    color: #1f2937;
+  }
+  .acceso-sheet-cuerpo p {
+    margin: 0 0 8px;
+    color: #475569;
+  }
+  .acceso-sheet-fecha {
+    color: #94a3b8 !important;
+    margin-bottom: 4px !important;
+  }
+  .acceso-sheet-proximamente {
+    margin: 8px 0 0;
+    color: #475569;
   }

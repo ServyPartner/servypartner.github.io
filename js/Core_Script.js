@@ -250,6 +250,74 @@
       }
     }
 
+    /* ============================================================
+       LA LIMPIEZA DIVIDIDA (correcciones 27 · orden del dueño:
+       «dividir esa limpieza — limpiarTodo() y apagarSesiones(),
+       es posible? entonces hazlo de una vez» — SÍ y YA está
+       dividida):
+       · window.limpiarTodo() — borra los DATOS del dispositivo
+         (caché de perfil, refrescos y cualquier otra clave del
+         origen) SIN tocar la sesión: partner_sesion y el
+         identificador del dispositivo SOBREVIVEN (si el device
+         id muriera, la ligazón del token dejaría de cuadrar y la
+         sesión moriría indirectamente). Devuelve las claves que
+         limpió.
+       · window.apagarSesiones() — la EMERGENCIA: cierra TODAS
+         las sesiones de la app de golpe (avanza la ERA del
+         backend — 02 Seguridad.gs) y deja los DATOS intactos.
+         Corre con la sesión viva (el token viaja en postBackend
+         desde window.TOKEN_SESION); al OK la sesión local muere
+         también (su token quedó fuera de la era) y el acceso
+         vuelve. También vive en Partner.apagarSesiones.
+       ============================================================ */
+    var CLAVES_CONSERVADAS = ['partner_sesion', 'app_deviceid_partner'];
+
+    function limpiarTodo() {
+      var tocadas = [];
+      try {
+        var vivas = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          vivas.push(localStorage.key(i));
+        }
+        vivas.forEach(function (k) {
+          if (CLAVES_CONSERVADAS.indexOf(k) !== -1) return;
+          try { localStorage.removeItem(k); tocadas.push(k); } catch (_) {}
+        });
+        var sesVivas = [];
+        for (var j = 0; j < sessionStorage.length; j++) {
+          sesVivas.push(sessionStorage.key(j));
+        }
+        sesVivas.forEach(function (k) {
+          if (k === 'partner_sesion') return;
+          try { sessionStorage.removeItem(k); tocadas.push(k); } catch (_) {}
+        });
+      } catch (_) {}
+      return tocadas;
+    }
+
+    function apagarSesiones() {
+      if (typeof window.postBackend !== 'function') {
+        return Promise.reject(new Error('SIN_APP_ABIERTA'));
+      }
+      return window.postBackend('apagarSesiones', {})
+        .then(function (r) {
+          /* La era nueva mató TODOS los tokens — la sesión local
+             muere también (el token llamador incluido). */
+          try { localStorage.removeItem(KEY_SESION); } catch (_) {}
+          try { sessionStorage.removeItem(KEY_SESION); } catch (_) {}
+          actual = null;
+          if (window.Login && typeof window.Login.pintarAcceso === 'function') {
+            window.Login.pintarAcceso();
+          }
+          return (r && r.era) ? String(r.era) : 'ok';
+        });
+    }
+
+    /* Exposición GLOBAL (el dueño las llama desde la consola
+       tal cual: limpiarTodo() · apagarSesiones()). */
+    window.limpiarTodo    = limpiarTodo;
+    window.apagarSesiones = apagarSesiones;
+
     return {
       cerrarSesion:     cerrarSesion,
       sesionExpirada:   sesionExpirada,
@@ -257,6 +325,8 @@
       restaurarSesion:  restaurarSesion,
       abrirEsqueleto:   abrirEsqueleto,
       pintarMarcaHeader: pintarMarcaHeader,
+      limpiarTodo:      limpiarTodo,
+      apagarSesiones:   apagarSesiones,
       cachePerfil: {
         leer:    cachePerfilLeer,
         guardar: cachePerfilGuardar,

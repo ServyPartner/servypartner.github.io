@@ -56,8 +56,134 @@
       return (r.appPartner && r.appPartner.version) || '';
     }
     function _whatsapp_() {
-      return (window.Global && typeof window.Global.whatsappSoporte === 'function')
-        ? window.Global.whatsappSoporte() : '#';
+      /* EL MENSAJE DE SOPORTE (correcciones 27 · orden del dueño:
+         «el mensaje de soporte vamos a aplicarle ahora el mensaje
+         de WS de un campo en ROOTJSON llamado mesajeSoporte») —
+         el texto PRELLENADO del chat sale del campo nuevo
+         root.appPartner.mesajeSoporte. El enlace se construye
+         AQUÍ MISMO (el login no depende del esqueleto): número
+         del admin + ?text= codificado. Fallback honesto: el
+         mensaje del admin, como el resto de la app. */
+      var r = _root_();
+      var admin = r.admin || {};
+      var numero = String(admin.whatsapp || '').replace(/\D/g, '');
+      if (!numero) return '#';
+      var mensaje = String((r.appPartner && r.appPartner.mesajeSoporte) ||
+                           admin.mensajeWhatsapp || '');
+      return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensaje);
+    }
+
+    /* ============================================================
+       EL SHEET LEGAL (correcciones 27 · orden del dueño: «el
+       enlace Privacidad y Términos no abre ningún sheet, eso
+       está muerto — aplícale esa acción que muestre el sheet de
+       cada uno»). El contenido vive EN EL POOL
+       (SISTEMA.contenidoLegal — terminos · privacidad · cookies,
+       con sus secciones y párrafos y los placeholders
+       {marcaApp}·{marcaEmpresa}·{correo}·{whatsapp}) — el MISMO
+       contenido que muestra el menú global de la app. El sheet
+       se pinta AQUÍ MISMO con las clases locales .acceso-sheet-*
+       (mismo look del sistema: overlay oscuro + caja blanca que
+       sube desde abajo, scroll interno) porque el login NO monta
+       el esqueleto y las clases del menú no cargan. Cierre: el
+       botón close, el clic en el overlay y la tecla ESC. Al
+       insertar el DOM corre pintarGlifos (los iconos del
+       sistema). Si una clave falta, el sheet avisa
+       «Próximamente» como la app.
+       ============================================================ */
+    function _interpolarLegal_(texto) {
+      var r = _root_();
+      var main = r.main || {};
+      var app = r.app || {};
+      var admin = r.admin || {};
+      var marca = String((window.SISTEMA && window.SISTEMA.identidad &&
+        window.SISTEMA.identidad.nombreApp) || 'ServyPartner').trim();
+      var empresa = String(main.marca || '').trim() || marca;
+      return String(texto == null ? '' : texto)
+        .replace(/\{marcaApp\}/g, marca)
+        .replace(/\{marcaEmpresa\}/g, empresa)
+        .replace(/\{correo\}/g, String(app.correo || '').trim() || '—')
+        .replace(/\{whatsapp\}/g, String(admin.whatsapp || '').trim() || '—');
+    }
+
+    function _legalHTML_(clave) {
+      var sistema = window.SISTEMA || {};
+      var legal = sistema.contenidoLegal || _root_().contenidoLegal || {};
+      var contenido = legal[clave];
+      if (!contenido) {
+        return '<h3 class="acceso-sheet-proximamente">Próximamente</h3>';
+      }
+      var html = '<div class="acceso-sheet-cuerpo textoPrimario">';
+      if (contenido.ultimaActualizacion) {
+        html += '<p class="acceso-sheet-fecha">Última actualización · ' +
+          _esc_(_interpolarLegal_(contenido.ultimaActualizacion)) + '</p>';
+      }
+      var secciones = contenido.secciones || [];
+      secciones.forEach(function (s) {
+        html += '<h3>' + _esc_(_interpolarLegal_(s.titulo)) + '</h3>';
+        if (s.intro) {
+          html += '<p>' + _esc_(_interpolarLegal_(s.intro)) + '</p>';
+        }
+        (s.parrafos || []).forEach(function (p) {
+          html += '<p>' + _esc_(_interpolarLegal_(p)) + '</p>';
+        });
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function _cerrarLegal_() {
+      var vivo = document.querySelector('.acceso-sheet-overlay');
+      if (!vivo) return;
+      vivo.classList.remove('abierto');   /* la salida animada */
+      setTimeout(function () {
+        if (vivo.parentNode) vivo.parentNode.removeChild(vivo);
+      }, 220);
+      document.removeEventListener('keydown', _legalEsc_);
+    }
+
+    function _legalEsc_(e) {
+      if (e && e.key === 'Escape') _cerrarLegal_();
+    }
+
+    function _abrirLegal_(tipo) {
+      var arranque = _arranque_();
+      var sistema = window.SISTEMA || {};
+      var legal = sistema.contenidoLegal || _root_().contenidoLegal || {};
+      var contenido = legal[tipo] || {};
+      var titulo = contenido.titulo ||
+        (tipo === 'terminos' ? (arranque.legalTerminos || 'Términos')
+                             : (arranque.legalPrivacidad || 'Privacidad'));
+
+      _cerrarLegal_();   /* por si uno vive */
+      var overlay = document.createElement('div');
+      overlay.className = 'acceso-sheet-overlay';
+      overlay.innerHTML =
+        '<div class="acceso-sheet" role="dialog" aria-modal="true">' +
+          '<button type="button" class="acceso-sheet-cerrar" data-glifo="close" aria-label="Cerrar"></button>' +
+          '<div class="acceso-sheet-cabecera">' +
+            '<span class="icono"><span data-glifo="' +
+              _esc_(contenido.icono || 'book') + '"></span></span>' +
+            '<span class="titulo">' + _esc_(titulo) + '</span>' +
+          '</div>' +
+          _legalHTML_(tipo) +
+        '</div>';
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay ||
+            (e.target.closest &&
+             e.target.closest('.acceso-sheet-cerrar'))) {
+          _cerrarLegal_();
+        }
+      });
+      document.addEventListener('keydown', _legalEsc_);
+      if (typeof window.pintarGlifos === 'function') {
+        try { window.pintarGlifos(overlay); } catch (_) {}
+      }
+      requestAnimationFrame(function () {
+        overlay.classList.add('abierto');
+      });
     }
 
     /* ============================================================
@@ -232,7 +358,7 @@
             '<div class="acceso-soporte-titulo subtitulo">' +
               _esc_(arranque.soporteTitulo || '¿Necesitas ayuda?') +
             '</div>' +
-            '<div class="acceso-soporte-sub textoSecundario">' +
+            '<div class="acceso-soporte-sub cita">' +
               _esc_(arranque.soporteSub || 'Contáctanos para recibir asistencia.') +
             '</div>' +
           '</div>' +
@@ -495,6 +621,7 @@
         iClave:   area.querySelector('#inputAccesoClave'),
         ojitoAcceso: area.querySelector('#ojitoAcceso'),
         btnEntrar:area.querySelector('#btnAccesoEntrar'),
+        btnSoporte: area.querySelector('#btnSoporteLogin'),
         errorAcceso: area.querySelector('#errorAcceso'),
         btnRecuperar: area.querySelector('#btnRecuperar'),
         vistaRecup1: area.querySelector('#vistaRecup1'),
@@ -628,18 +755,22 @@
       /* ---------- FOOTER · LOS LEGALES ---------- */
       /* Privacidad y Términos abren LA MISMA hoja legal del
          menú (window.Global.abrirLegal — Global_Menu_Script). */
-      if (el.legalPrivacidad && window.Global &&
-          typeof window.Global.abrirLegal === 'function') {
+      /* LOS LEGALES YA NO ESTÁN MUERTOS (correcciones 27 ·
+         orden 5): el guard de window.Global.abrirLegal se los
+         comía (el login no monta el esqueleto) — ahora abren el
+         sheet legal PROPIO del login, siempre disponible. */
+      if (el.legalPrivacidad) {
         el.legalPrivacidad.addEventListener('click', function () {
-          window.Global.abrirLegal('privacidad');
+          _abrirLegal_('privacidad');
         });
       }
-      if (el.legalTerminos && window.Global &&
-          typeof window.Global.abrirLegal === 'function') {
+      if (el.legalTerminos) {
         el.legalTerminos.addEventListener('click', function () {
-          window.Global.abrirLegal('terminos');
+          _abrirLegal_('terminos');
         });
       }
+
+      _igualarAltos_();   /* el Soporte mide lo mismo que Entrar */
     }
 
     /* El correo pasa por el MISMO validador del backend
@@ -672,6 +803,20 @@
       el.btnEntrar.disabled = !(_correoValido_(el.iCorreo.value) &&
                                 !el.iClave.disabled &&
                                 String(el.iClave.value || '').length > 0);
+    }
+
+    /* EL ALTO DEL SOPORTE = EL ALTO DEL CTA (correcciones 27 ·
+       orden 4: «el alto del botón debe ser igual al alto del
+       botón cta (Entrar)»). Las voces difieren por diseño del
+       sistema (secundario 16px · primario 15px) — la CAJA se
+       iguala midiendo el Entrar en runtime: robusto a zoom y
+       dispositivo. El .botonSecundario ya centra con flex. */
+    function _igualarAltos_() {
+      if (!el.btnSoporte || !el.btnEntrar) return;
+      try {
+        var alto = el.btnEntrar.getBoundingClientRect().height;
+        if (alto > 0) el.btnSoporte.style.minHeight = Math.round(alto) + 'px';
+      } catch (_) {}
     }
 
     /* LAS PUERTAS DE LA RECUPERACIÓN: botones INACTIVOS hasta
