@@ -5,19 +5,22 @@ PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
                  tarjeta con el wordmark dentro, ancla 5%, cierra con
                  «¿Necesitas ayuda? Contáctanos» bajo Entrar), EL
-                 FONDO ES EL DEL PRELOADER (html.preloader-activo —
-                 mismo degradado 180deg #60A5FA → #93C5FD, franjas de
-                 Safari incluidas; el shell se aparta en el teléfono y
-                 en PC el degradado vive solo dentro del marco), la
-                 pantalla NO SE MUEVE (scroll del documento apagado),
-                 FOOTER de dos líneas (legales · crédito .cita). El
+                 FONDO ES EL DEL PRELOADER, SOLO LO VISIBLE (r29 + r31,
+                 orden del dueño): el degradado 180deg #60A5FA → #93C5FD
+                 pinta el .area-contenido (la caja del viewport visible,
+                 100dvh) y el CANVAS del documento queda #ECF1FD — la
+                 franja de abajo de Safari DEJA DE SALIR AZUL; el shell
+                 se aparta en el teléfono y en PC el degradado vive solo
+                 dentro del marco, la pantalla NO SE MUEVE (scroll del
+                 documento apagado),
+                 PIE de dos líneas (legales · crédito .cita). El
                  formulario viste las clases centrales (Core +
                  Tipografia_CSS); la píldora .avisoError queda para la
                  recuperación y el cambio obligatorio.
-VERSIÓN:         2.6
+VERSIÓN:         2.7
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
                  Login_Script.html · Telefono.html ·
-                 GitHub_Cromo.css (Pages — el mismo fondo)
+                 GitHub_Cromo.css (Pages — el preloader + el canvas #ECF1FD)
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
@@ -28,23 +31,27 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   body.en-acceso .filtros-wrap { display: none; }
 
   /* ============================================================
-     LAS FRANJAS Y EL FONDO · EL FONDO DEL PRELOADER (orden del
-     dueño: «no quites el fondo de Preloader, déjalo para que lo
-     use la pantalla de login sin fondo» — la pantalla de acceso
-     NO pinta NADA propio: el documento conserva la clase
-     preloader-activo, el MISMO degradado 180deg #60A5FA →
-     #93C5FD del preloader con las franjas de Safari incluidas,
-     y la tarjeta y el footer montan ENCIMA. El preloader de
-     Pages deja la clase puesta al retirarse y
-     Login_Script.pintarAcceso la re-asegura; la retira
-     finAcceso al abrir la sesión).
+     LAS FRANJAS Y EL FONDO · EL FONDO DEL PRELOADER, SOLO LO
+     VISIBLE (orden del dueño: r29 «no quites el fondo de
+     Preloader, déjalo para que lo use la pantalla de login» +
+     r31 «elimíname el color azul que sigue saliendo en la franja
+     de abajo, ese azul lo pusiste tú»): el DEGRADADO 180deg
+     #60A5FA → #93C5FD sigue vivo en la pantalla de login, pero
+     ahora pinta el .area-contenido — la caja que mide EXACTAMENTE
+     el viewport visible (100dvh) — y NO el canvas del documento:
+     la franja de abajo de Safari toma el #ECF1FD (el blanco
+     azulado de la Partner, el mismo del meta theme-color) y deja
+     de salir azul. El preloader de Pages lo pinta igual (overlay
+     fixed + su html.preloader-activo #ECF1FD) y
+     Login_Script.pintarAcceso re-asegura la clase; la retira
+     finAcceso al abrir la sesión.
 
      · TELÉFONO REAL: el shell viste el documento con SU fondo
        (#ECF1FD, !important en Core_CSS) y el lienzo con SU
        degradado blanco — durante el login AMBOS se apartan
-       (transparente) para que el fondo visible sea el del
-       preloader. El marco del cromo no existe en el teléfono
-       (Core_CSS lo apaga con is-mobile).
+       (transparente) para que el fondo visible sea el degradado
+       del .area-contenido. El marco del cromo no existe en el
+       teléfono (Core_CSS lo apaga con is-mobile).
      · PC: el DOCUMENTO conserva SU FONDO OSCURO de siempre (el
        radial de Core_CSS) y el degradado del preloader vive SOLO
        DENTRO del marco: lienzo (.area-contenido) y franjas del
@@ -52,19 +59,22 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
        degradado). Sus cápsulas y botones pasan a transparentes
        para que la franja se lea lisa. Nada pinta fuera del marco.
      · En el TELÉFONO REAL el chrome lo lleva el meta theme-color
-       (Login_Script lo sube a #60A5FA al montar y lo devuelve a
-       #ECF1FD al salir).
+       (el login NO lo toca — correcciones 30; finAcceso devuelve
+       el #ECF1FD al salir).
      ============================================================ */
 
-  /* EL FONDO DEL PRELOADER (un solo fondo, dos hogares): la
-     regla vive en el cromo de Pages (GitHub_Cromo.css,
-     html.preloader-activo) y se repite AQUÍ idéntica porque la
-     página de GAS no carga el cromo — mismos valores EXACTOS,
-     una sola pintura visual. */
+  /* EL FONDO DEL PRELOADER · SIN AZUL EN LA FRANJA (orden del
+     dueño, correcciones 31: «elimíname el color azul que sigue
+     saliendo en la franja de abajo, ese azul lo pusiste tú»): el
+     canvas del documento queda en el blanco azulado de la Partner
+     (#ECF1FD — el MISMO del meta theme-color). El DEGRADADO AZUL
+     solo pinta LO VISIBLE: en Pages el overlay fixed del preloader
+     y aquí el .area-contenido (abajo); en GAS (sin cromo) el
+     degradado vive SOLO en el .area-contenido. La franja de abajo
+     de Safari toma el canvas #ECF1FD — nunca el degradado, que
+     era lo que se extendía bajo la barra. */
   html.preloader-activo {
-    background-color: #60A5FA;
-    background-image: linear-gradient(180deg, #60A5FA 0%, #93C5FD 100%);
-    background-repeat: no-repeat;
+    background-color: #ECF1FD;
     min-height: 100%;
   }
 
@@ -88,7 +98,14 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
 
   body.en-acceso.is-mobile .area-contenido {
-    background: none;
+    /* EL DEGRADADO AZUL, SOLO LO VISIBLE: el área es la pantalla
+       del teléfono (el lienzo mide 100dvh — termina donde termina
+       Safari) — el degradado 180deg del preloader la viste entera
+       y NO se extiende bajo la barra: la franja de abajo queda en
+       el canvas #ECF1FD (html.preloader-activo), sin azul. */
+    background-color: #60A5FA;
+    background-image: linear-gradient(180deg, #60A5FA 0%, #93C5FD 100%);
+    background-repeat: no-repeat;
   }
 
   body.en-acceso:not(.is-mobile) .area-contenido {

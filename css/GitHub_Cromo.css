@@ -6,20 +6,29 @@ PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
                  orbital y el SHEET «Instalar app» — el proceso PWA
                  del handoff canónico de ServyCloud replicado para
-                 la Partner: raíz fija propia, fila que nace desde
-                 la base (R228), sheet que abraza su contenido
-                 despegado del piso (44px + safe-area, esquivar la
-                 barra de Chrome), avatar del icono local cruzando
-                 el borde superior (modelo Farmatodo), estrellas del
-                 color primario, CTA píldora de borde fino con
-                 glifo download y letra .botonSecundario, y los
+                 la Partner: fila que LLENA EL VIDRIO (inset 0,
+                 flex-end) y nace desde la base (R228), sheet que
+                 abraza su contenido con el AIRE DENTRO (58px arriba
+                 para el avatar · 64px + safe-area abajo — nada de
+                 despegar el sheet del piso) y LA CURA DEL «TAPADO»
+                 (R229): root FIXED en el teléfono — bottom ancla al
+                 piso del viewport VISIBLE, encima de la barra de
+                 Safari/Chrome; avatar CÍRCULO de 96px con circle
+                 crop completo (R223+R224), estrellas AMARILLAS
+                 #FFC107 FIJO (R224, modelo Farmatodo — ya no sigue
+                 el primario de la BD), CTA píldora de borde fino
+                 con glifo download y letra .botonSecundario, y los
                  PASOS DEL SISTEMA en modo manual (Chrome ⋮ · iOS:
-                 Compartir → Añadir a pantalla de inicio). Molde del
-                 cromo de la app pública, vestido del AZUL de la
-                 Partner (#2563EB oficial · #1D4ED8 medio · #DBEAFE
-                 claro — acta, intocable). El dueño no necesita
-                 tocarlo.
-VERSIÓN:         2.0
+                 Compartir → Añadir a pantalla de inicio). EL
+                 PRELOADER PINTA SOLO LO VISIBLE: el degradado azul
+                 vive en el overlay fixed y en .area-contenido — el
+                 FONDO DEL DOCUMENTO queda #ECF1FD, así la franja de
+                 abajo de Safari YA NO sale azul (orden del dueño).
+                 Molde del cromo de la app pública, vestido del AZUL
+                 de la Partner (#2563EB oficial · #1D4ED8 medio ·
+                 #DBEAFE claro — acta, intocable). El dueño no
+                 necesita tocarlo.
+VERSIÓN:         2.1
 DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
                  Global_CSS.css (la casa .sheet-backdrop ·
                  .sheet-handle · .sheet-close) · Tipografia_CSS.css
@@ -49,14 +58,18 @@ DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
       pointer-events: none;
     }
 
-    /* CINTURÓN 1: mientras el preloader vive, el FONDO DEL
-       DOCUMENTO viste el MISMO degradado azul. Al retirarse el
-       preloader, el js quita la clase y vuelve el degradado
-       azul claro de la app (Core_CSS). */
+    /* CINTURÓN 1 · SIN AZUL EN LA FRANJA (orden del dueño,
+       correcciones 31: «elimíname el color azul que sigue saliendo
+       en la franja de abajo, ese azul lo pusiste tú»): mientras el
+       preloader vive, el FONDO DEL DOCUMENTO queda en el blanco
+       azulado de la Partner (#ECF1FD — el MISMO del meta theme-
+       color). El DEGRADADO AZUL solo pinta lo VISIBLE: el overlay
+       fixed del preloader (encima) y, tras el retiro, el
+       .area-contenido del login (Login_CSS). La franja de abajo de
+       Safari toma el canvas #ECF1FD — nunca el degradado, que era
+       lo que se extendía bajo la barra. */
     html.preloader-activo {
-      background-color: #60A5FA;
-      background-image: linear-gradient(180deg, #60A5FA 0%, #93C5FD 100%);
-      background-repeat: no-repeat;
+      background-color: #ECF1FD;
     }
     .preloader-overlay.saliendo { opacity: 0; }
     .preloader-overlay[hidden]  { display: none; }
@@ -167,44 +180,55 @@ DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
     }
 
     /* ═══ SHEET «INSTALAR APP» (handoff canónico ServyCloud:
-         R223·R226·R228) — la casa de sheets de la Partner
+         R223·R226·R228·R229) — la casa de sheets de la Partner
          (.sheet-backdrop · .sheet-handle · .sheet-close, Global_CSS)
-         con su propia raíz FIJA (cubre el login o la app, siempre
-         encima de todo menos del preloader) ═══ */
+         encima de todo menos del preloader. LA CURA DEL «TAPADO»
+         (R229, captura Samsung del dueño): el vidrio de la casa
+         mide 100vh = el viewport GRANDE y la barra de Safari/
+         Chrome se come el piso (~90px) — el sheet anclado ahí
+         quedaba bajo el agua (título visible, CTA debajo del
+         pliegue). La cura es UNA línea: en el TELÉFONO el root es
+         FIXED — bottom ancla al piso del viewport VISIBLE (encima
+         de la barra): nace desde la base real y el botón queda
+         entero. En PC sigue absolute; en PWA instalada no hay
+         barra y miden igual. ═══ */
     .pwa-root {
-      position: fixed;
+      position: absolute;
       inset: 0;
       z-index: 900;
       pointer-events: none;
       overflow: hidden;
     }
+    body.is-mobile .pwa-root { position: fixed; }
     .pwa-root.abierto { pointer-events: auto; }
 
-    /* LA FILA: envuelve sheet + avatar y BAJA CON EL DRAG; vive
-       despegada del piso (44px + safe-area — esquivar la barra de
-       Chrome en Android) y nace FUERA de la pantalla: R228, el
-       sheet SUBE desde la base como los demás sheets de la casa. */
+    /* LA FILA: LLENA EL VIDRIO (inset: 0) y el sheet cuelga de su
+       base — nace FUERA de la pantalla (translateY 100% → 0,
+       0.38s) y SUBE desde la base como los demás sheets de la casa
+       (R228). Envuelve sheet + avatar y BAJA CON EL DRAG. EL AIRE
+       VIVE DENTRO (R228): nada de despegar el sheet del piso —
+       debajo del botón queda una franja vacía dentro del propio
+       sheet (el padding-bottom del contenido). */
     .pwa-fila {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+      inset: 0;
       display: flex;
       justify-content: center;
-      transform: translateY(120%);
-      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+      align-items: flex-end;
+      transform: translateY(100%);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
     .pwa-root.abierto .pwa-fila { transform: translateY(0); }
     .pwa-fila.sin-transicion { transition: none; }
 
     /* EL SHEET: abraza su contenido (el modo .ajustada de la casa
-       — nunca más del 90% de la pantalla) y viste blanco con la
-       sombra de la casa. */
+       — techo al 90%, lo manda la casa) y viste blanco con la
+       sombra de la casa. Esquinas redondeadas solo arriba. */
     .pwa-sheet {
       position: relative;
       width: min(400px, calc(100% - 24px));
-      max-height: calc(90vh - 44px - env(safe-area-inset-bottom, 0px));
+      max-height: 90%;
       background: #ffffff;
       border-radius: 22px 22px 0 0;
       box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.22);
@@ -214,21 +238,41 @@ DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
       touch-action: pan-y;
     }
 
+    /* EL AIRE VIVE DENTRO (R228): nada de despegar el sheet del
+       piso — el contenido respira 58px ARRIBA (la mitad baja del
+       avatar invade el sheet) y 64px + safe-area ABAJO (franja
+       vacía dentro del propio sheet, fuera del alcance de la
+       barra del navegador; en la PWA respeta la barra de gestos
+       del iPhone). */
     .pwa-contenido {
-      padding: 2px 22px calc(20px + env(safe-area-inset-bottom, 0px));
+      padding-top: 58px;
+      padding-right: 22px;
+      padding-left: 22px;
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
       overflow-y: auto;
     }
+    /* La mitad baja del avatar invade el sheet: el HANDLE se
+       oculta — la zona de arrastre sigue viva. */
+    .pwa-sheet .sheet-handle { visibility: hidden; }
+
     .pwa-titulo { margin: 0 0 6px; text-align: center; }
-    .pwa-sub    { margin: 0 0 12px; text-align: center; }
+    .pwa-sub    { margin: 0 0 0; text-align: center; }
 
     .pwa-estrellas {
+      /* EL AMARILLO DE LAS ESTRELLAS · #FFC107 FIJO (R224, orden
+         del dueño: «amarillo, como el modelo Farmatodo») — ya NO
+         sigue la variable del primario de la BD (antes era
+         naranja); el color lo pone el contenedor y el glifo es el
+         estrella de Iconos con fill: currentColor (cero SVG
+         nuevo). */
       display: flex;
       justify-content: center;
-      gap: 5px;
-      margin: 0 0 16px;
-      color: var(--color-primario);
+      gap: 6px;
+      margin: 14px 0 0;
+      color: #FFC107;
     }
-    .pwa-estrellas svg { width: 16px; height: 16px; display: block; }
+    .pwa-estrellas span { width: 22px; height: 22px; }
+    .pwa-estrellas span svg { width: 100%; height: 100%; display: block; }
 
     /* CTA · píldora de borde fino = EL BOTÓN INSTALAR DEL MENÚ
        GLOBAL (R226 — la receta .pwa-instalar de Global_CSS,
@@ -241,7 +285,7 @@ DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
       justify-content: center;
       gap: 8px;
       width: 100%;
-      margin: 0 0 4px;
+      margin: 16px 0 0;
       padding: 13px 18px;
       border: 1.5px solid rgba(15, 23, 42, 0.16);
       border-radius: 999px;
@@ -300,18 +344,34 @@ DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
     }
     .pwa-paso-txt { text-align: left; }
 
-    /* EL AVATAR · el icono local cruza el borde superior del sheet
-       (modelo Farmatodo); el JS lo ancla al borde real (top). */
+    /* EL AVATAR · CÍRCULO FLOTANTE (R223+R224, modelo Farmatodo):
+       96px de disco, marco REDONDO (border-radius 50%) y overflow
+       hidden que recorta todo lo que sale del disco. La imagen
+       icon-192.png (la MISMA del manifest) llena el disco entero
+       con object-fit: cover y su border-radius 50% — circle crop
+       completo, nada de cuadrado flotando adentro. Dos sombras:
+       la larga suave y la corta de contacto. El TOP lo ancla la
+       JS al borde real del sheet (su altura abraza el contenido,
+       no es fija) y translate(-50%,-50%) lo centra medio FUERA
+       del borde superior. */
     .pwa-avatar {
       position: absolute;
       left: 50%;
-      width: 62px;
-      height: 62px;
-      margin-left: -31px;
-      border-radius: 15px;
-      border: 3px solid #ffffff;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+      transform: translate(-50%, -50%);
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      overflow: hidden;
       background: #ffffff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22),
+                  0 3px 8px rgba(15, 23, 42, 0.14);
+      z-index: 8;
       pointer-events: none;
     }
-    .pwa-avatar img { width: 100%; height: 100%; display: block; border-radius: 12px; }
+    .pwa-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }

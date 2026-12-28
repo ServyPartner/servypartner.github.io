@@ -403,17 +403,18 @@
     /* ============================================================
        PINTAR EL ACCESO · UN SOLO CONTENEDOR: la TARJETA BLANCA
        abre con el wordmark DENTRO y debajo las cinco vistas, la
-       línea de AYUDA cierra la tarjeta y al pie del azul va EL
-       FOOTER del dueño. Se enciende el modo login (body.en-acceso
+       línea de AYUDA cierra la tarjeta y al piso del azul va EL
+       PIE del dueño. Se enciende el modo login (body.en-acceso
        — Login_CSS) y la pantalla queda ESTÁTICA al foco. EL FONDO
-       ES EL DEL PRELOADER (orden del dueño: la pantalla de acceso
-       no pinta NADA propio): en el teléfono el documento conserva
-       la clase preloader-activo (el MISMO degradado del preloader,
-       franjas incluidas) y la tarjeta y el footer montan encima;
-       en PC el documento conserva su fondo oscuro de siempre y el
-       degradado vive DENTRO del marco (Login_CSS). El meta
-       theme-color sube al azul. Textos de SISTEMA.arranque —
-       cero texto suelto.
+       ES EL DEL PRELOADER, SOLO LO VISIBLE (r29 + r31, orden del
+       dueño): en el teléfono el documento conserva la clase
+       preloader-activo (canvas #ECF1FD — la franja de abajo de
+       Safari DEJA DE SALIR AZUL) y el degradado azul lo pinta el
+       .area-contenido (la caja del viewport VISIBLE), donde la
+       tarjeta y el pie montan encima; en PC el documento conserva
+       su fondo oscuro de siempre y el degradado vive DENTRO del
+       marco (Login_CSS). El meta theme-color NO se toca (r30).
+       Textos de SISTEMA.arranque — cero texto suelto.
        ============================================================ */
     function pintarAcceso() {
       var area = document.getElementById('pantallaArea');

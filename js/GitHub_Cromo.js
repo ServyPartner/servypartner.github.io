@@ -12,6 +12,15 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital
                  replicado para la Partner:
                  · AL CARGAR la app, mientras NO esté instalada, el
                    sheet se ofrece solo: preloader retirado + 2.5 s.
+                 · LA CARA APROBADA (modelo Farmatodo, R223+R224):
+                   avatar CÍRCULO de 96px con circle crop completo
+                   medio fuera del borde superior (el JS lo ancla al
+                   borde real), 5 estrellas AMARILLAS #FFC107 FIJO
+                   (ya no sigue el primario de la BD), CTA píldora
+                   de borde fino con glifo download y el texto
+                   botonPWA de la BD, y el AIRE DENTRO (R228: 58px
+                   arriba para el avatar · 64px + safe-area abajo —
+                   nada de despegar el sheet del piso).
                  · VALIDACIÓN POR SISTEMA OPERATIVO: Android dispara
                    el boleto beforeinstallprompt (WebAPK) y el CTA
                    lo canjea (diálogo nativo); los Androids que
@@ -25,23 +34,31 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital
                  · TEXTOS DE LA BD (R227): título/subtítulo/botón
                    salen de SISTEMA.root.appPartner (tituloPWA ·
                    subtituloPWA · botonPWA) — cero hardcode.
-                 · NACER DESDE LA BASE (R228) y drag de cierre con
-                   la gramática de la casa.
+                 · NACER DESDE LA BASE (R228) con la fila que LLENA
+                   EL VIDRIO (inset 0 · flex-end) y LA CURA DEL
+                   «TAPADO» (R229): root FIXED en el teléfono —
+                   bottom ancla al piso del viewport VISIBLE,
+                   encima de la barra de Safari/Chrome — y drag de
+                   cierre con la gramática de la casa.
                  · REGISTRO DEL SERVICE WORKER de paso puro
                    (instalabilidad sin caché) y R235: recarga al
                    reanudar el PWA de iOS (bfcache → location.
                    reload — mata el «mundo viejo»).
                  · EL FONDO DEL PRELOADER SE QUEDA PARA EL LOGIN
-                   (correcciones 29): al retirarse, si la app abrió
-                   la pantalla de acceso en un TELÉFONO conserva la
-                   clase preloader-activo (Login_Script.finAcceso
-                   la retira al abrir la sesión) — en PC el
-                   documento vuelve a su fondo oscuro.
+                   (correcciones 29 + 31): al retirarse, si la app
+                   abrió la pantalla de acceso en un TELÉFONO
+                   conserva la clase preloader-activo
+                   (Login_Script.finAcceso la retira al abrir la
+                   sesión) — el canvas queda #ECF1FD (LA FRANJA DE
+                   ABAJO DE SAFARI DEJA DE SALIR AZUL) y el
+                   degradado azul lo pinta el .area-contenido —
+                   SOLO LO VISIBLE. En PC el documento vuelve a su
+                   fondo oscuro.
                  SIN GA4 (la Partner P1 no lleva analítica propia)
                  y SIN puente de estado (la Partner no guarda
                  ciudad/vista). Claves de storage con prefijo
                  propio ingp_*.
-VERSIÓN:         2.0
+VERSIÓN:         2.1
 DEPENDENCIAS:    index.html (metas PWA · manifest.json · sw.js ·
                  icon-192.png) · js/Iconos.js (pintarGlifos:
                  close/download/estrella) · css/GitHub_Cromo.css ·
