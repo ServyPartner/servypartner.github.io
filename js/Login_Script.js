@@ -18,16 +18,11 @@
     var tokenPrimer = '';
     var correoPrimer = '';   /* el correo del flujo del cambio */
 
-    /* LAS FRANJAS · EL CHROME SIGUE AL FONDO DEL PRELOADER
-       (orden del dueño con imagen E: «si el preloader funciona
-       bien con el fondo completo, ¿por qué en login se ve
-       nuevamente la franja azul?» — porque el login teñía el
-       chrome con theme-color #60A5FA, un azul DIFERENTE del
-       degradado que Safari muestra en la franja. Ahora el login
-       NO toca el meta: el chrome lo pinta Safari con el fondo
-       del documento — el MISMO degradado del preloader, exacto
-       como en E). Al abrir la sesión sí vuelve el blanco
-       azulado de la Partner (#ECF1FD — TEMA_APP). */
+    /* LAS FRANJAS · EL CHROME SIGUE AL FONDO DEL PRELOADER:
+       el login NO toca el meta theme-color — el chrome lo
+       pinta el navegador con el fondo del documento (el MISMO
+       degradado del preloader). Al abrir la sesión sí vuelve
+       el blanco azulado de la Partner (#ECF1FD — TEMA_APP). */
     var TEMA_APP = '#ECF1FD';
 
     function _tema_(color) {
@@ -44,7 +39,7 @@
     /* EL PARTNERJSON vive en SISTEMA.root (03 Constantes.gs —
        el contenido de la tabla Partner). De aquí salen la
        EMPRESA del © (main.marca), la VERSIÓN del footer
-       (appPartner.version — orden del dueño) y el canal de
+       (appPartner.version) y el canal de
        WhatsApp del soporte (admin.whatsapp + appPartner.
        mesajeSoporte). */
     function _root_() {
@@ -78,10 +73,7 @@
     }
 
     /* ============================================================
-       EL SHEET LEGAL (correcciones 27 · orden del dueño: «el
-       enlace Privacidad y Términos no abre ningún sheet, eso
-       está muerto — aplícale esa acción que muestre el sheet de
-       cada uno»). El contenido vive EN EL POOL
+       EL SHEET LEGAL. El contenido vive EN EL POOL
        (SISTEMA.contenidoLegal — terminos · privacidad · cookies,
        con sus secciones y párrafos y los placeholders
        {marcaApp}·{marcaEmpresa}·{correo}·{whatsapp}) — el MISMO
@@ -228,14 +220,19 @@
            foco mientras el usuario está en otro paso. */
         _apagarErrorAcceso_();
       }
+      if (id !== 'vistaRecup2') {
+        /* Al salir del paso 2 el CRONÓMETRO muere — el
+           conteo de un código anterior no vive en otro paso. */
+        _cronoApagar_();
+      }
       for (var i = 0; i < VISTAS.length; i++) {
         var v = document.getElementById(VISTAS[i]);
         if (v) v.hidden = (VISTAS[i] !== id);
       }
     }
 
-    /* LA PANTALLA ESTÁTICA (orden del dueño): el foco de
-       cualquier campo NO empuja la vista. CORRECCIONES 26 (el
+    /* LA PANTALLA ESTÁTICA: el foco de
+       cualquier campo NO empuja la vista (el
        foco en Clave y en el código OTP movía la pantalla en el
        teléfono real): el tope se sostiene EN VIVO mientras un
        campo del login viva enfocado — al focusin la vista vuelve
@@ -286,7 +283,7 @@
       });
     }
 
-    /* OJITO SOSTENIDO (molde del Perfil): pointerdown muestra,
+    /* OJITO SOSTENIDO: pointerdown muestra,
        soltar/salir/cancelar oculta. Sin toggle: ver mientras
        presionas. El long-press del móvil no abre menú ni
        selección. */
@@ -337,7 +334,7 @@
     }
 
     /* EL BOTÓN VOLVER de la recuperación: chevron A LA
-       IZQUIERDA del texto (orden del dueño) + etiqueta
+       IZQUIERDA del texto + etiqueta
        «Volver». */
     function _botonVolver_(id) {
       return '<button type="button" class="enlacesOpciones acceso-volver" id="' + id + '">' +
@@ -346,7 +343,7 @@
       '</button>';
     }
 
-    /* EL PIE DEL LOGIN (orden del dueño con imagen G + Safari):
+    /* EL PIE DEL LOGIN:
        UN HIJO DEL CONTENEDOR .acceso-wrap — FUERA de la etiqueta
        footer y del posicionamiento absoluto que Safari tapaba
        (el lienzo a 100vh se extendía bajo la barra; el flujo con
@@ -383,8 +380,8 @@
       '</div>';
     }
 
-    /* LA LÍNEA DE AYUDA · cierra la tarjeta bajo el botón Entrar
-       (orden del dueño con imagen G): «¿Necesitas ayuda?» en
+    /* LA LÍNEA DE AYUDA · cierra la tarjeta bajo el botón Entrar:
+       «¿Necesitas ayuda?» en
        .textoPrimario y «Contáctanos» en el MISMO AZUL de ¿Olvidaste
        tu clave? (var --color-enlaces — lo único que cambia). El
        enlace abre el canal de WhatsApp de la central (_whatsapp_:
@@ -406,14 +403,14 @@
        línea de AYUDA cierra la tarjeta y al piso del azul va EL
        PIE del dueño. Se enciende el modo login (body.en-acceso
        — Login_CSS) y la pantalla queda ESTÁTICA al foco. EL FONDO
-       ES EL DEL PRELOADER, SOLO LO VISIBLE (r29 + r31, orden del
-       dueño): en el teléfono el documento conserva la clase
+       ES EL DEL PRELOADER, SOLO LO VISIBLE: en el teléfono el
+       documento conserva la clase
        preloader-activo (canvas #ECF1FD — la franja de abajo de
        Safari DEJA DE SALIR AZUL) y el degradado azul lo pinta el
        .area-contenido (la caja del viewport VISIBLE), donde la
        tarjeta y el pie montan encima; en PC el documento conserva
        su fondo oscuro de siempre y el degradado vive DENTRO del
-       marco (Login_CSS). El meta theme-color NO se toca (r30).
+       marco (Login_CSS). El meta theme-color NO se toca.
        Textos de SISTEMA.arranque — cero texto suelto.
        ============================================================ */
     function pintarAcceso() {
@@ -422,7 +419,7 @@
 
       document.body.classList.add('en-acceso');
       document.documentElement.classList.add('en-acceso');
-      /* EL FONDO DEL PRELOADER SE QUEDA (orden del dueño): en el
+      /* EL FONDO DEL PRELOADER SE QUEDA: en el
          teléfono el login usa el MISMO fondo del preloader — el
          documento conserva preloader-activo (Pages lo deja puesto
          al retirar el preloader; aquí se re-asegura por si el
@@ -477,13 +474,15 @@
                   '<button type="button" class="ojito" id="ojitoAcceso" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
 
                   /* EL ERROR DEL ACCESO, DENTRO DEL CAMPO CLAVE:
-                     nace pegado al borde inferior del campo (el
-                     margen del .form-field queda POR DEBAJO del
-                     aviso) — letra .textoPrimario en rojo. El texto
-                     sale del pool y el aviso muere SOLO con el
-                     temporizador (arranque.tiempoError) o al
-                     reintentar. */
-                  '<div class="acceso-error textoPrimario" id="errorAcceso" hidden></div>' +
+                     nace pegado al borde inferior del campo. El
+                     ESPACIO del mensaje vive
+                     SIEMPRE reservado — el texto solo se muestra o
+                     se oculta dentro (opacidad), la pantalla no
+                     salta. El texto sale del pool y el aviso muere
+                     SOLO con el temporizador (arranque.tiempoError)
+                     o al reintentar. En VERDE (.avisoVerde) el mismo
+                     slot anuncia el éxito de la recuperación. */
+                  '<div class="acceso-error" id="errorAcceso"></div>' +
                 '</div>' +
 
                 /* LA RECUPERACIÓN POR OTP: el enlace abre los
@@ -499,9 +498,9 @@
                   '<span class="form-submit-texto">' + _esc_(arranque.entrar || 'Entrar') + '</span>' +
                 '</button>' +
 
-                /* LA LÍNEA DE AYUDA cierra la tarjeta (orden del
-                   dueño con imagen G): «¿Necesitas ayuda?
-                   Contáctanos» — bajo el botón Entrar. */
+                /* LA LÍNEA DE AYUDA cierra la tarjeta:
+                   «¿Necesitas ayuda? Contáctanos» — bajo el botón
+                   Entrar. */
                 _ayudaHTML_() +
 
               '</div>' +
@@ -520,6 +519,10 @@
                 '<div class="form-field" id="fieldRecupCorreo">' +
                   '<input type="email" id="inputRecupCorreo" placeholder=" " class="form-input campoEditable" maxlength="100" autocomplete="email">' +
                   '<label for="inputRecupCorreo" class="tituloCampo">' + _esc_(arranque.correo || 'Correo Electrónico') + '</label>' +
+                  /* EL SLOT DEL MENSAJE: espacio reservado
+                     bajo el campo — el error solo aparece/desaparece
+                     dentro, sin salto. */
+                  '<div class="acceso-error" id="errorRecupCorreo"></div>' +
                 '</div>' +
 
                 '<button type="submit" class="form-submit botonPrimario" id="btnRecupEnviar" disabled>' +
@@ -535,7 +538,13 @@
             '</form>' +
 
             /* ---------- RECUPERACIÓN · PASO 2 · el código.
-               SIN CRONÓMETRO (regla vigente). */
+               EL CRONÓMETRO REGRESIVO —
+               el código vive 10 minutos (el TTL del motor OTP,
+               03 OTP.gs) y la pantalla LO CUENTA en VERDE bajo el
+               campo (#errorRecupCodigo, texto crono del pool); al
+               llegar a cero el código se BLOQUEA y el flujo
+               vuelve al paso 1 listo para pedir uno nuevo. EL
+               MISMO slot viste los ERRORES del código en rojo. */
             '<form class="acceso-vista" id="vistaRecup2" hidden novalidate>' +
               '<div class="acceso-cabecera">' +
                 '<h2 class="acceso-titulo titulo">' +
@@ -550,6 +559,9 @@
                 '<div class="form-field" id="fieldRecupCodigo">' +
                   '<input type="text" id="inputRecupCodigo" placeholder=" " class="form-input campoEditable" maxlength="6" inputmode="numeric" autocomplete="one-time-code">' +
                   '<label for="inputRecupCodigo" class="tituloCampo">' + _esc_(rec.codigo || 'Ingresar Código') + '</label>' +
+                  /* EL SLOT DEL MENSAJE: verde con el
+                     CRONÓMETRO, rojo con el error del código. */
+                  '<div class="acceso-error" id="errorRecupCodigo"></div>' +
                 '</div>' +
 
                 '<button type="submit" class="form-submit botonPrimario" id="btnRecupVerificar" disabled>' +
@@ -584,6 +596,8 @@
                   '<input type="password" id="inputRecupClave" placeholder=" " class="form-input campoEditable con-ojo" maxlength="64" autocomplete="new-password">' +
                   '<label for="inputRecupClave" class="tituloCampo">' + _esc_(rec.nuevaClave || 'Nueva clave') + '</label>' +
                   '<button type="button" class="ojito" id="ojitoRecup" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
+                  /* EL SLOT DEL MENSAJE: espacio reservado. */
+                  '<div class="acceso-error" id="errorRecupClave"></div>' +
                 '</div>' +
 
                 '<button type="submit" class="form-submit botonPrimario" id="btnRecupGuardar" disabled>' +
@@ -620,6 +634,8 @@
                   '<input type="password" id="inputCambioClave" placeholder=" " class="form-input campoEditable con-ojo" maxlength="64" autocomplete="new-password">' +
                   '<label for="inputCambioClave" class="tituloCampo">' + _esc_(arranque.clave || 'Clave') + '</label>' +
                   '<button type="button" class="ojito" id="ojitoCambio" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
+                  /* EL SLOT DEL MENSAJE: espacio reservado. */
+                  '<div class="acceso-error" id="errorCambioClave"></div>' +
                 '</div>' +
 
                 '<button type="submit" class="form-submit botonPrimario" id="btnCambioGuardar" disabled>' +
@@ -633,11 +649,10 @@
 
           '</div>' +
 
-          /* EL PIE DEL DUEÑO · legales + crédito — un HIJO del
-             contenedor (fuera de la etiqueta footer y del
-             posicionamiento absoluto: orden del dueño — Safari
-             lo tapaba; en el flujo, empujado al piso del lienzo,
-             nunca queda tapado). */
+          /* EL PIE · legales + crédito — un HIJO del contenedor
+             (fuera de la etiqueta footer y del posicionamiento
+             absoluto — Safari lo tapaba; en el flujo, empujado al
+             piso del lienzo, nunca queda tapado). */
           _pieHTML_() +
 
         '</div>';
@@ -663,6 +678,10 @@
         ojitoAcceso: area.querySelector('#ojitoAcceso'),
         btnEntrar:area.querySelector('#btnAccesoEntrar'),
         errorAcceso: area.querySelector('#errorAcceso'),
+        errorRecCorreo: area.querySelector('#errorRecupCorreo'),
+        errorRecCodigo: area.querySelector('#errorRecupCodigo'),
+        errorRecClave:  area.querySelector('#errorRecupClave'),
+        errorCambio:    area.querySelector('#errorCambioClave'),
         btnRecuperar: area.querySelector('#btnRecuperar'),
         vistaRecup1: area.querySelector('#vistaRecup1'),
         fRecCorreo:  area.querySelector('#fieldRecupCorreo'),
@@ -692,7 +711,8 @@
 
       /* La letra del campo habla por estados: .activo cuando
          vive escrito (el CSS de Login_CSS viste los colores del
-         Core). Los errores viajan en la píldora .avisoError. */
+         Core). Los errores viajan en el SLOT bajo su campo
+         (.acceso-error — espacio reservado). */
       var vigiar = function (input, field, extra) {
         input.addEventListener('input', function () {
           field.classList.toggle('activo', !!String(input.value || '').trim());
@@ -894,34 +914,33 @@
       el.fCorreo.classList.remove('activo');
       el.fClave.classList.remove('activo');
       if (el.errorAcceso) {
-        el.errorAcceso.hidden = true;
         el.errorAcceso.textContent = '';
+        el.errorAcceso.classList.remove('visible', 'avisoVerde');
       }
       _puertaClave_();      /* puerta cerrada + ojito apagado */
       _puertaEntrar_();     /* botón INACTIVO de nuevo */
       try { el.iCorreo.focus(); } catch (_) {}
     }
 
-    /* EL CANAL DE ERROR DEL ACCESO (correcciones 26 · órdenes
-       6-7): el texto se pinta BAJO EL CAMPO CLAVE (letra
-       .textoPrimario · rojo #dc2626 — CSS .acceso-error), no en
-       píldora — el usuario lo ve junto al campo. La
-       recuperación y el cambio obligatorio siguen en píldora. */
+    /* EL CANAL DE ERROR DEL ACCESO: el texto se pinta BAJO EL
+       CAMPO CLAVE (rojo #dc2626 — CSS .acceso-error) y el
+       ESPACIO vive SIEMPRE reservado: el mensaje solo se
+       muestra y se oculta dentro (opacidad) — la pantalla no
+       salta. La píldora .avisoError no vive en el login: TODO
+       aviso de la pantalla de acceso vive en el slot de su
+       campo. */
     var timerError = null;
 
     /* EL CANAL DE ERROR DEL ACCESO: el texto pinta DENTRO del
-       campo clave (letra .textoPrimario · rojo #dc2626 — CSS
-       .acceso-error), pegado al borde inferior del campo. Vive
+       campo clave, pegado al borde inferior del campo. Vive
        visible el TIEMPO del pool (arranque.tiempoError,
        4 s por defecto) y al desaparecer LIMPIA correo y clave y
        devuelve el foco al correo. Solo limpia si el usuario
-       sigue en la vista del acceso. La recuperación y el cambio
-       obligatorio siguen en píldora (.avisoError). */
+       sigue en la vista del acceso. */
     function _apagarErrorAcceso_() {
       if (timerError) { clearTimeout(timerError); timerError = null; }
       if (el && el.errorAcceso) {
-        el.errorAcceso.classList.remove('visible');
-        el.errorAcceso.hidden = true;
+        el.errorAcceso.classList.remove('visible', 'avisoVerde');
         el.errorAcceso.textContent = '';
       }
     }
@@ -930,8 +949,7 @@
       if (!el.errorAcceso || !texto) return;
       if (timerError) { clearTimeout(timerError); timerError = null; }
 
-      el.errorAcceso.classList.remove('visible');
-      el.errorAcceso.hidden = false;
+      el.errorAcceso.classList.remove('visible', 'avisoVerde');
       el.errorAcceso.textContent = String(texto);
       /* Un frame con el aviso en pantalla antes de encender la
          opacidad: la transición de entrada corre siempre. */
@@ -964,8 +982,158 @@
       }, ms);
     }
 
-    /* El POOL ÚNICO de avisos de clave (SISTEMA.claves — 03
-       Constantes.gs): el MISMO texto que pinta el Perfil. */
+    /* EL VERDE DEL ÉXITO: la clave actualizada por la
+       recuperación se anuncia en el MISMO slot del acceso
+       (#errorAcceso) en verde — mismo espacio reservado, cero
+       salto. NO limpia campos ni roba el foco: solo se apaga a
+       su tiempo. */
+    function _exitoAcceso_(texto) {
+      if (!el.errorAcceso || !texto) return;
+      if (timerError) { clearTimeout(timerError); timerError = null; }
+
+      el.errorAcceso.classList.remove('visible', 'avisoVerde');
+      el.errorAcceso.textContent = String(texto);
+      el.errorAcceso.classList.add('avisoVerde');
+      requestAnimationFrame(function () {
+        if (el.errorAcceso) el.errorAcceso.classList.add('visible');
+      });
+
+      var ms = parseInt(_arranque_().tiempoError, 10);
+      if (!isFinite(ms) || ms <= 0) ms = 4000;
+      timerError = setTimeout(function () {
+        timerError = null;
+        if (el.errorAcceso) el.errorAcceso.classList.remove('visible');
+        setTimeout(_apagarErrorAcceso_, 320);
+      }, ms);
+    }
+
+    /* EL CANAL DE MENSAJE DE CADA CAMPO: el espacio debajo del
+       campo vive SIEMPRE reservado. Cada slot (.acceso-error,
+       alto reservado)
+       muestra su texto con opacidad y lo apaga a su tiempo —
+       la pantalla NO salta. La recuperación y el cambio
+       obligatorio visten SU slot: correo (paso 1), código
+       (paso 2 — compartido con el cronómetro verde), clave
+       nueva (paso 3) y clave del cambio obligatorio. */
+    function _avisoEn_(slot, texto, verde) {
+      if (!slot || !texto) return;
+      if (slot._timerAviso) { clearTimeout(slot._timerAviso); slot._timerAviso = null; }
+      slot.classList.remove('visible', 'avisoVerde');
+      slot.textContent = String(texto);
+      if (verde) slot.classList.add('avisoVerde');
+      requestAnimationFrame(function () {
+        slot.classList.add('visible');
+      });
+      var ms = parseInt(_arranque_().tiempoError, 10);
+      if (!isFinite(ms) || ms <= 0) ms = 4000;
+      slot._timerAviso = setTimeout(function () {
+        slot._timerAviso = null;
+        slot.classList.remove('visible');
+        setTimeout(function () {
+          if (slot._timerAviso) return;
+          slot.textContent = '';
+          slot.classList.remove('avisoVerde');
+        }, 320);
+      }, ms);
+    }
+
+    /* ============================================================
+       EL CRONÓMETRO DEL OTP: el código
+       vive 10 minutos — el TTL del motor (OTPMAIL_TTL_SEG,
+       03 OTP.gs) — y la pantalla LO CUENTA en VERDE bajo el
+       campo (#errorRecupCodigo, formato mm:ss, texto crono del
+       pool). Al llegar a cero el código queda BLOQUEADO y el
+       flujo vuelve al PASO 1 con el correo conservado, listo
+       para Solicitar código de nuevo. El MISMO slot viste los
+       ERRORES del código en rojo por su tiempo y luego devuelve
+       el verde con lo que queda.
+       ============================================================ */
+    var CRONO_SEGUNDOS = 600;   /* 10 minutos · el TTL del motor */
+    var cronoTimer = null;
+    var cronoErrorTimer = null;
+    var cronoRestante = 0;
+    var cronoErrorVivo = false;
+
+    function _cronoPintar_(primera) {
+      var slot = el.errorRecCodigo;
+      if (!slot || cronoRestante <= 0) return;
+      var m = Math.floor(cronoRestante / 60);
+      var s = cronoRestante % 60;
+      var reloj = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      var texto = String(_rec_().crono || 'El código expira en {tiempo}')
+                    .replace('{tiempo}', reloj);
+      if (!primera) {
+        /* Segundo a segundo: SOLO el texto cambia — las clases
+           no se tocan (cero parpadeo). */
+        slot.textContent = texto;
+        return;
+      }
+      slot.classList.remove('visible', 'avisoVerde');
+      slot.textContent = texto;
+      slot.classList.add('avisoVerde');
+      requestAnimationFrame(function () {
+        slot.classList.add('visible');
+      });
+    }
+
+    /* El error del código: rojo por su tiempo y luego el verde
+       regresa con lo que queda (si el código sigue vivo). */
+    function _cronoError_(texto) {
+      var slot = el.errorRecCodigo;
+      if (!slot || !texto) return;
+      if (cronoErrorTimer) { clearTimeout(cronoErrorTimer); cronoErrorTimer = null; }
+      cronoErrorVivo = true;
+      slot.classList.remove('visible', 'avisoVerde');
+      slot.textContent = String(texto);
+      requestAnimationFrame(function () {
+        slot.classList.add('visible');
+      });
+      var ms = parseInt(_arranque_().tiempoError, 10);
+      if (!isFinite(ms) || ms <= 0) ms = 4000;
+      cronoErrorTimer = setTimeout(function () {
+        cronoErrorTimer = null;
+        cronoErrorVivo = false;
+        if (cronoRestante > 0) {
+          _cronoPintar_(true);
+        } else {
+          slot.classList.remove('visible');
+        }
+      }, ms);
+    }
+
+    function _cronoApagar_() {
+      if (cronoTimer) { clearInterval(cronoTimer); cronoTimer = null; }
+      if (cronoErrorTimer) { clearTimeout(cronoErrorTimer); cronoErrorTimer = null; }
+      cronoRestante = 0;
+      cronoErrorVivo = false;
+      if (el && el.errorRecCodigo) {
+        el.errorRecCodigo.classList.remove('visible', 'avisoVerde');
+        el.errorRecCodigo.textContent = '';
+      }
+    }
+
+    /* EL CERO: el código se BLOQUEA — el conteo desaparece, el
+       campo se limpia y el paso 1 queda listo para pedir otro
+       (correo conservado, botón Solicitar código despierto). */
+    function _cronoExpirar_() {
+      _cronoApagar_();
+      if (el.iRecCodigo) el.iRecCodigo.value = '';
+      if (el.fRecCodigo) el.fRecCodigo.classList.remove('activo');
+      _puertaRecVerificar_();
+      mostrarVista('vistaRecup1');
+      _puertaRecEnviar_();
+    }
+
+    function _cronoIniciar_() {
+      _cronoApagar_();
+      cronoRestante = CRONO_SEGUNDOS;
+      _cronoPintar_(true);
+      cronoTimer = setInterval(function () {
+        cronoRestante--;
+        if (cronoRestante <= 0) { _cronoExpirar_(); return; }
+        if (!cronoErrorVivo) _cronoPintar_(false);
+      }, 1000);
+    }
     function _claves_() {
       return (window.SISTEMA && window.SISTEMA.claves) || {};
     }
@@ -1071,7 +1239,9 @@
 
       recupCorreo = String(el.iRecCorreo.value || '').trim().toLowerCase();
       if (!_correoValido_(recupCorreo)) {
-        window.avisoError(rec.errCorreo || 'Escribe un correo válido.');
+        /* El aviso vive DEBAJO DEL CAMPO CORREO (slot
+           reservado). */
+        _avisoEn_(el.errorRecCorreo, rec.errCorreo || 'Escribe un correo válido.');
         return;
       }
 
@@ -1094,13 +1264,18 @@
           el.fRecCodigo.classList.remove('activo');
           _puertaRecVerificar_();
           mostrarVista('vistaRecup2');
+          /* EL CRONÓMETRO arranca: 10 minutos contados en
+             verde bajo el campo; al llegar a cero el código se
+             bloquea y el flujo vuelve al paso 1. */
+          _cronoIniciar_();
           try { el.iRecCodigo.focus(); } catch (_) {}
         })
         .catch(function (err) {
           recupEnCurso = false;
           _ciclo_(el.btnRecEnviar, false);
           _puertaRecEnviar_();
-          window.avisoError(_errorRecup_(err));
+          /* El aviso vive DEBAJO DEL CAMPO CORREO. */
+          _avisoEn_(el.errorRecCorreo, _errorRecup_(err));
         });
     }
 
@@ -1112,7 +1287,9 @@
       var rec = _rec_();
       var codigo = String(el.iRecCodigo.value || '').trim();
       if (!/^\d{6}$/.test(codigo)) {
-        window.avisoError(rec.errCodigoVacio || 'Escribe el código de 6 dígitos.');
+        /* El aviso vive DEBAJO DEL CAMPO OTP (rojo, su
+           tiempo; el verde del cronómetro regresa después). */
+        _cronoError_(rec.errCodigoVacio || 'Escribe el código de 6 dígitos.');
         return;
       }
 
@@ -1136,21 +1313,29 @@
 
           var msg = String((err && err.message) || '');
           if (msg === 'OTP_EXPIRADO' || msg === 'OTP_INTENTOS_AGOTADOS') {
-            /* El código MURIÓ: el paso 1 queda listo para pedir
-               otro — correo conservado y botón Solicitar código
-               despierto. */
+            /* El código MURIÓ: el cronómetro muere, el paso 1
+               queda listo para pedir otro — correo conservado,
+               botón Solicitar código despierto y el aviso DEBAJO
+               DEL CAMPO CORREO. */
+            _cronoApagar_();
             mostrarVista('vistaRecup1');
             _puertaRecEnviar_();
+            _avisoEn_(el.errorRecCorreo, _errorRecup_(err));
+            return;
           }
-          window.avisoError(_errorRecup_(err));
+          /* El código sigue vivo: el error vive DEBAJO DEL CAMPO
+             OTP (rojo, su tiempo) y el verde regresa con lo que
+             queda. */
+          _cronoError_(_errorRecup_(err));
         });
     }
 
     /* PASO 3 · la clave nueva. La política se evalúa AQUÍ (el
-       usuario está autenticado por OTP — la píldora le dice qué
-       falta, con el POOL ÚNICO de avisos) y OTRA vez el backend
-       (espejo exacto). El éxito AVISA (píldora azul
-       .notificacionFlotante — window.avisoFlotante), limpia el
+       usuario está autenticado por OTP — el SLOT bajo el campo
+       le dice qué falta, con el POOL ÚNICO de avisos) y
+       OTRA vez el backend (espejo exacto). El éxito AVISA EN
+       VERDE bajo el campo clave del acceso (mismo slot
+       reservado), limpia el
        flujo y regresa al ACCESO para entrar con la clave nueva.
        El backend apaga PRIMERLOGIN y deja el acceso limpio de
        bloqueos. */
@@ -1161,7 +1346,8 @@
       var res = window.Validaciones.validarClaveNueva(
         el.iRecClave.value, recupCorreo);
       if (!res.ok) {
-        window.avisoError(
+        /* El aviso vive DEBAJO DEL CAMPO CLAVE NUEVA. */
+        _avisoEn_(el.errorRecClave,
           window.Validaciones.mensajeClave(res, _claves_()));
         return;
       }
@@ -1179,7 +1365,8 @@
             recupCorreo = '';
 
             /* El flujo muere limpio: campos vacíos y de vuelta
-               al ACCESO con el aviso azul del éxito. */
+               al ACCESO. El éxito se anuncia en VERDE bajo el
+               campo clave del acceso (mismo slot reservado). */
             el.iRecCorreo.value = '';
             el.fRecCorreo.classList.remove('activo');
             el.iRecCodigo.value = '';
@@ -1191,7 +1378,7 @@
             _puertaRecGuardar_();
             mostrarVista('vistaAcceso');
             _limpiarAcceso_();
-            window.avisoFlotante(rec.exito ||
+            _exitoAcceso_(rec.exito ||
               'Tu clave fue actualizada. Entra con tu clave nueva.');
           }, 1100);
         })
@@ -1199,7 +1386,8 @@
           recupEnCurso = false;
           _ciclo_(el.btnRecGuardar, false);
           _puertaRecGuardar_();   /* el botón vuelve si la frase sigue pasando */
-          window.avisoError(_errorRecup_(err));
+          /* El aviso vive DEBAJO DEL CAMPO CLAVE NUEVA. */
+          _avisoEn_(el.errorRecClave, _errorRecup_(err));
         });
     }
 
@@ -1244,10 +1432,10 @@
     /* ============================================================
        EL CAMBIO OBLIGATORIO · la frase definitiva del primer
        ingreso. La política se evalúa AQUÍ (el usuario está
-       autenticado — la píldora le dice qué falta, con el POOL
-       ÚNICO de avisos) y OTRA vez el backend (espejo exacto). El
-       POST corre con el TOKEN RESTRINGIDO; el éxito trae el
-       TOKEN LIGADO y la sesión abre.
+       autenticado — el SLOT bajo el campo le dice qué falta, con
+       el POOL ÚNICO de avisos) y OTRA vez el backend
+       (espejo exacto). El POST corre con el TOKEN RESTRINGIDO;
+       el éxito trae el TOKEN LIGADO y la sesión abre.
        ============================================================ */
     function cambiarClavePrimera() {
       if (cambioEnCurso || !tokenPrimer) return;
@@ -1255,7 +1443,8 @@
       var res = window.Validaciones.validarClaveNueva(
         el.iCambio.value, correoPrimer);
       if (!res.ok) {
-        window.avisoError(
+        /* El aviso vive DEBAJO DEL CAMPO CLAVE del cambio. */
+        _avisoEn_(el.errorCambio,
           window.Validaciones.mensajeClave(res, _claves_()));
         return;
       }
@@ -1282,7 +1471,16 @@
           cambioEnCurso = false;
           _ciclo_(el.btnGuardar, false);
           _puertaGuardar_();   /* el botón vuelve si la frase sigue pasando */
-          window.avisoError(_errorCambio_(err));
+          /* El aviso vive bajo el campo de SU vista. Si el
+             token restringido murió, _errorCambio_ devolvió el
+             flujo al ACCESO — el aviso pinta en el slot del
+             acceso (el slot del cambio ya no está en pantalla). */
+          var msg = String((err && err.message) || '');
+          if (msg === 'TOKEN_INVALIDO' || msg === 'SESION_SIN_PARTNER') {
+            _errorAcceso_(_errorCambio_(err));
+          } else {
+            _avisoEn_(el.errorCambio, _errorCambio_(err));
+          }
         });
     }
 
