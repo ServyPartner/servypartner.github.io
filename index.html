@@ -14,18 +14,18 @@ RESPONSABILIDAD: Misma estructura que el Index de GAS, pero estática:
                  izquierda y el Menú Global a la derecha — el
                  lienzo NO lleva título de pestaña. Sin GA4 (la
                  Partner P1 no lleva analítica propia).
-VERSIÓN:         1.8
-CAMBIOS:         Correcciones 22 (orden del dueño): sitio movido a
-                 https://servypartner.github.io/ — OG, cápsula y
-                 PROYECTO unificados como INGeniusCloud | ServyPartner.
+VERSIÓN:         1.9
 ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
                  de tandas vive en la bitácora del taller.
 DEPENDENCIAS:    css/*.css (Core_CSS + Tipografia_CSS — la letra
                  centralizada, correcciones 15 — + Global_CSS +
-                 Perfil_CSS + Login_CSS + GitHub_Cromo) y
-                 js/*.js (misma carpeta), manifest.json,
-                 sw.js, icon-192.png, icon-512.png, og-servypartner.png,
-                 GitHub_Cromo.*,
+                 Perfil_CSS + Login_CSS + Telefono + GitHub_Cromo)
+                 y js/*.js (misma carpeta), manifest.json,
+                 sw.js, los iconos, og-servypartner.png,
+                 GitHub_Cromo.*. LOS LINKS LOCALES llevan
+                 cache-busting «?v=SP001» (handoff canónico R235:
+                 cada deploy bumpa el contador — el manifest.json,
+                 los png y el register('./sw.js') NO lo llevan),
                  Backend: 00 DoGet.gs (doPost con abrirSesion,
                  perfil, guardarPerfil, subirAvatar).
 ════════════════════════════════════════════════════════════════════
@@ -56,7 +56,7 @@ DEPENDENCIAS:    css/*.css (Core_CSS + Tipografia_CSS — la letra
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./css/Core_CSS.css"><link rel="stylesheet" href="./css/Tipografia_CSS.css"><link rel="stylesheet" href="./css/Global_CSS.css"><link rel="stylesheet" href="./css/Perfil_CSS.css"><link rel="stylesheet" href="./css/Login_CSS.css">
+  <link rel="stylesheet" href="./css/Core_CSS.css?v=SP001"><link rel="stylesheet" href="./css/Tipografia_CSS.css?v=SP001"><link rel="stylesheet" href="./css/Global_CSS.css?v=SP001"><link rel="stylesheet" href="./css/Perfil_CSS.css?v=SP001"><link rel="stylesheet" href="./css/Login_CSS.css?v=SP001">
 
 <!-- ═══ CROMO DE LA PÁGINA ESTÁTICA ═══ -->
   <!-- FRANJAS DEL NAVEGADOR (correcciones 21): el mismo blanco
@@ -75,18 +75,17 @@ DEPENDENCIAS:    css/*.css (Core_CSS + Tipografia_CSS — la letra
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link id="pagina-icono" rel="icon" href="./favicon-48.png">
 
-  <link rel="stylesheet" href="./css/GitHub_Cromo.css">
+  <link rel="stylesheet" href="./css/GitHub_Cromo.css?v=SP001">
 </head>
 <body>
-<!-- ═══ BOTÓN INSTALAR APP (solo Android; se muestra y se oculta solo) ═══ -->
-  <div id="zona-instalar" hidden role="group" aria-label="Instalar aplicación">
-      <button id="btn-instalar" type="button">
-          <span class="btn-instalar-glifo" data-glifo="instalar" aria-hidden="true"></span>
-          <span>Instalar app</span>
-      </button>
-      <span class="zona-instalar-divisor" aria-hidden="true"></span>
-      <button id="btn-instalar-cerrar" type="button" aria-label="Cerrar sin instalar">✕</button>
-  </div>
+<!-- ═══ SHEET «INSTALAR APP» · PWA ═══
+     NO lleva markup: el cromo (js/GitHub_Cromo.js, cargado
+     ÚLTIMO) lo construye LAZY al ofrecerlo — mientras la app NO
+     esté instalada, preloader retirado + 2.5 s, con la frecuencia
+     no invasiva del handoff canónico (cargas 1·2·3 siempre; desde
+     la 4ª, descarte escalonado 3 → 7 → 14 → 30 días) y los pasos
+     del sistema operativo que toque (Android: boleto nativo o
+     Chrome ⋮ · iOS: Compartir → Añadir a pantalla de inicio). -->
 
 
 
@@ -101,8 +100,8 @@ DEPENDENCIAS:    css/*.css (Core_CSS + Tipografia_CSS — la letra
     })();
   </script>
 
-  <script src="./js/Iconos.js"></script>
-  <link rel="stylesheet" href="./css/Telefono.css">
+  <script src="./js/Iconos.js?v=SP001"></script>
+  <link rel="stylesheet" href="./css/Telefono.css?v=SP001">
 <!-- =========================================================
      ESTRUCTURA DEL TELÉFONO
      ========================================================= -->
@@ -154,7 +153,7 @@ DEPENDENCIAS:    css/*.css (Core_CSS + Tipografia_CSS — la letra
 <!-- =========================================================
      SCRIPT PARA LA HORA DINÁMICA (Formato 12h)
      ========================================================= -->
-  <script src="./js/Telefono.js"></script>
+  <script src="./js/Telefono.js?v=SP001"></script>
 
   <script>
     /* La página es estática (GitHub Pages). La sesión llega
@@ -193,8 +192,8 @@ DEPENDENCIAS:    css/*.css (Core_CSS + Tipografia_CSS — la letra
     </div>
   </template>
 
-  <script src="./js/Global_Script.js"></script><script src="./js/Global_Menu_Script.js"></script><script src="./js/Core_Script.js"></script><script src="./js/Login_Script.js"></script><script src="./js/Validaciones_Script.js"></script><script src="./js/Perfil_Script.js"></script>
+  <script src="./js/Global_Script.js?v=SP001"></script><script src="./js/Global_Menu_Script.js?v=SP001"></script><script src="./js/Core_Script.js?v=SP001"></script><script src="./js/Login_Script.js?v=SP001"></script><script src="./js/Validaciones_Script.js?v=SP001"></script><script src="./js/Perfil_Script.js?v=SP001"></script>
 
-  <script src="./js/GitHub_Cromo.js"></script>
+  <script src="./js/GitHub_Cromo.js?v=SP001"></script>
 </body>
 </html>

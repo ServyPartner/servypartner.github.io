@@ -18,13 +18,17 @@
     var tokenPrimer = '';
     var correoPrimer = '';   /* el correo del flujo del cambio */
 
-    /* LAS FRANJAS: el meta theme-color sube al AZUL DEL
-       PRELOADER mientras el login vive; al abrir la sesión
-       vuelve el blanco azulado de la Partner (#ECF1FD). El
-       degradado del lienzo y las franjas del cromo los viste
-       Login_CSS. */
-    var TEMA_ACCESO = '#60A5FA';
-    var TEMA_APP    = '#ECF1FD';
+    /* LAS FRANJAS · EL CHROME SIGUE AL FONDO DEL PRELOADER
+       (orden del dueño con imagen E: «si el preloader funciona
+       bien con el fondo completo, ¿por qué en login se ve
+       nuevamente la franja azul?» — porque el login teñía el
+       chrome con theme-color #60A5FA, un azul DIFERENTE del
+       degradado que Safari muestra en la franja. Ahora el login
+       NO toca el meta: el chrome lo pinta Safari con el fondo
+       del documento — el MISMO degradado del preloader, exacto
+       como en E). Al abrir la sesión sí vuelve el blanco
+       azulado de la Partner (#ECF1FD — TEMA_APP). */
+    var TEMA_APP = '#ECF1FD';
 
     function _tema_(color) {
       var meta = document.querySelector('meta[name="theme-color"]');
@@ -342,22 +346,26 @@
       '</button>';
     }
 
-    /* EL FOOTER DEL LOGIN (orden del dueño con imagen G): DOS
-       LÍNEAS centradas al pie del azul — los legales Privacidad ·
-       Términos (abren el sheet legal propio del login) y la línea
-       de crédito .cita «v{versión} · © {año} {nombreApp}». LA
-       LÍNEA DE AYUDA ya no vive aquí: la tarjeta cierra bajo el
-       botón Entrar con «¿Necesitas ayuda? Contáctanos»
-       (_ayudaHTML_). Textos de SISTEMA.arranque — cero texto
-       suelto. */
-    function _footerHTML_() {
+    /* EL PIE DEL LOGIN (orden del dueño con imagen G + Safari):
+       UN HIJO DEL CONTENEDOR .acceso-wrap — FUERA de la etiqueta
+       footer y del posicionamiento absoluto que Safari tapaba
+       (el lienzo a 100vh se extendía bajo la barra; el flujo con
+       margin-top:auto lo deja SIEMPRE visible encima). DOS LÍNEAS
+       centradas: los legales Privacidad · Términos (abren el
+       sheet legal propio del login) y la línea de crédito .cita
+       «v{versión} · © {año} {nombreApp}» (versión del PARTNERJSON
+       SISTEMA.root.appPartner · nombreApp de SISTEMA.identidad).
+       La línea de ayuda ya no vive aquí: la tarjeta cierra con
+       ella bajo el botón Entrar (_ayudaHTML_). Textos de
+       SISTEMA.arranque — cero texto suelto. */
+    function _pieHTML_() {
       var arranque = _arranque_();
       var version = _version_();
       /* FALLBACKS REALES: cero cadenas vacías — si el pool no
          trae el texto, lo muestra el fallback del propio flujo. */
-      return '<div class="acceso-footer">' +
+      return '<div class="acceso-pie">' +
 
-        '<div class="acceso-footer-linea">' +
+        '<div class="acceso-pie-linea">' +
           '<button type="button" class="acceso-legal-enlace" id="legalPrivacidad">' +
             _esc_(arranque.legalPrivacidad || 'Privacidad') +
           '</button>' +
@@ -424,7 +432,6 @@
       if (document.body.classList.contains('is-mobile')) {
         document.documentElement.classList.add('preloader-activo');
       }
-      _tema_(TEMA_ACCESO);
 
       var arranque = (window.SISTEMA && window.SISTEMA.arranque) || {};
       var rec = arranque.recuperar || {};
@@ -625,10 +632,12 @@
 
           '</div>' +
 
-          /* EL FOOTER DEL DUEÑO · soporte translúcido + crédito
-             con legales (fuera de la tarjeta, al pie de la
-             pantalla). */
-          _footerHTML_() +
+          /* EL PIE DEL DUEÑO · legales + crédito — un HIJO del
+             contenedor (fuera de la etiqueta footer y del
+             posicionamiento absoluto: orden del dueño — Safari
+             lo tapaba; en el flujo, empujado al piso del lienzo,
+             nunca queda tapado). */
+          _pieHTML_() +
 
         '</div>';
 

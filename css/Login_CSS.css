@@ -126,6 +126,15 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   .acceso-wrap {
     position: relative;
     min-height: 100%;
+    /* LA COLUMNA: la tarjeta (ancla 5%) y el PIE viven en flujo —
+       el pie se empuja AL PISO con margin-top:auto y respira su
+       padding-bottom DENTRO del lienzo visible: ninguna barra de
+       Safari lo tapa (el absoluto viejo quedaba bajo la barra
+       porque el lienzo a 100vh se extendía detrás de ella). El
+       scroll solo entra como salvavidas (teclado, pantallas
+       bajas) y SIN BARRA VISIBLE. */
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -249,18 +258,26 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
        footer respira 14px + el safe-area del dispositivo; en PC
        el footer se eleva sobre la barra falsa del marco (48px).
      ============================================================ */
-  .acceso-footer {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  /* EL PIE · UN HIJO DEL CONTENEDOR (orden del dueño: «quítalo
+     de la etiqueta footer y ponlo como un hijo de la caja
+     principal, debajo de la caja login pero con un espacio
+     considerado para que se vea abajo pero que no se tape en
+     Safari»). En flujo dentro de la columna .acceso-wrap:
+     margin-top:auto lo empuja AL PISO del lienzo VISIBLE (el
+     dvh de Core_CSS mide lo que Safari deja libre — la barra
+     ya no lo tapa) y su padding-bottom es el ESPACIO
+     CONSIDERADO (18px + safe-area del dispositivo). En PC el
+     pie se eleva sobre la barra falsa del marco. */
+  .acceso-pie {
+    margin-top: auto;
+    padding: 0 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
-  body.en-acceso:not(.is-mobile) .acceso-footer {
-    bottom: 48px;
+  body.en-acceso:not(.is-mobile) .acceso-pie {
+    padding-bottom: 56px;
   }
 
   /* LA LÍNEA DE LOS LEGALES, centrada. */
-  .acceso-footer-linea {
+  .acceso-pie-linea {
     text-align: center;
     margin: 0 0 7px;
     line-height: 1.45;
@@ -272,7 +289,7 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
     color: rgba(255, 255, 255, 0.9);
   }
   .acceso-legal .acceso-legal-enlace,
-  .acceso-footer-linea .acceso-legal-enlace {
+  .acceso-pie-linea .acceso-legal-enlace {
     background: none;
     border: none;
     padding: 0;

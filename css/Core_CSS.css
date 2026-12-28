@@ -12,7 +12,7 @@ RESPONSABILIDAD: CSS núcleo de la Partner (trío azul oficial,
                  azul y píldora de alerta .avisoError).
                  Los TOKENS DE LETRA y las clases de tipografía
                  viven CENTRALIZADOS en Tipografia_CSS.html.
-VERSIÓN:         2.7
+VERSIÓN:         2.8
 CAMBIOS:         Correcciones 21 (orden del dueño: «la pinta de un
                  color amarillo… debe ser blanco con parecido al
                  azul que es el color oficial de partner»): las
@@ -448,6 +448,13 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app;
   }
   body.is-mobile .phone {
     width: 100% !important; height: 100vh !important; min-height: 100vh !important;
+    /* EL ALTO DINÁMICO (correcciones 30 · handoff canónico):
+       100vh en iOS mide la pantalla GRANDE — la app se extendía
+       DETRÁS de la barra de Safari y el pie del login quedaba
+       tapado. dvh mide lo que Safari deja VISIBLE: la misma caja,
+       ahora sin quedar bajo la barra. La línea vh va delante: los
+       navegadores sin dvh la usan de respaldo. */
+    height: 100dvh !important; min-height: 100dvh !important;
     border-radius: 0 !important; padding: 0 !important;
     background: transparent !important; box-shadow: none !important;
   }
@@ -455,7 +462,13 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app;
   body.is-mobile .safari { top: 0 !important; background: transparent !important; }
   body.is-mobile .btn, body.is-mobile .notch, body.is-mobile .status,
   body.is-mobile .safari-bottom, body.is-mobile .home-bar { display: none !important; }
-  body.is-mobile .lienzo { width: 100% !important; height: 100vh !important; max-height: 100vh !important; }
+  body.is-mobile .lienzo {
+    width: 100% !important;
+    height: 100vh !important; max-height: 100vh !important;
+    /* EL ALTO DINÁMICO (correcciones 30): el mismo dvh del
+       .phone — el lienzo visible termina donde termina Safari. */
+    height: 100dvh !important; max-height: 100dvh !important;
+  }
 
   .lienzo-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 

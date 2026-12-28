@@ -4,13 +4,27 @@ ARCHIVO:         GitHub_Cromo.css
 ESPEJO GITHUB:   css/GitHub_Cromo.css (SOLO-GitHub: no existe en GAS)
 PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
-                 orbital y píldora "Instalar app". Molde del cromo
-                 de la app pública, vestido del AZUL de la Partner
-                 (#2563EB oficial · #1D4ED8 medio · #DBEAFE claro —
-                 acta, intocable). El dueño no necesita tocarlo.
-VERSIÓN:         1.2
-DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*,
-                 #zona-instalar) · js/GitHub_Cromo.js
+                 orbital y el SHEET «Instalar app» — el proceso PWA
+                 del handoff canónico de ServyCloud replicado para
+                 la Partner: raíz fija propia, fila que nace desde
+                 la base (R228), sheet que abraza su contenido
+                 despegado del piso (44px + safe-area, esquivar la
+                 barra de Chrome), avatar del icono local cruzando
+                 el borde superior (modelo Farmatodo), estrellas del
+                 color primario, CTA píldora de borde fino con
+                 glifo download y letra .botonSecundario, y los
+                 PASOS DEL SISTEMA en modo manual (Chrome ⋮ · iOS:
+                 Compartir → Añadir a pantalla de inicio). Molde del
+                 cromo de la app pública, vestido del AZUL de la
+                 Partner (#2563EB oficial · #1D4ED8 medio · #DBEAFE
+                 claro — acta, intocable). El dueño no necesita
+                 tocarlo.
+VERSIÓN:         2.0
+DEPENDENCIAS:    index.html (metas PWA) · js/GitHub_Cromo.js ·
+                 Global_CSS.css (la casa .sheet-backdrop ·
+                 .sheet-handle · .sheet-close) · Tipografia_CSS.css
+                 (.subtitulo · .textoSecundario · .textoPrimario ·
+                 .botonSecundario y sus tokens)
 ════════════════════════════════════════════════════════════════════
 */
     /* ═══ PRELOADER ORBITAL (mismo lenguaje visual del molde;
@@ -152,100 +166,152 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*,
       50%      { transform: scale(1);    opacity: 1; }
     }
 
-    /* ═══ BOTÓN INSTALAR APP (PWA · solo Android) ═══ */
-    #zona-instalar {
+    /* ═══ SHEET «INSTALAR APP» (handoff canónico ServyCloud:
+         R223·R226·R228) — la casa de sheets de la Partner
+         (.sheet-backdrop · .sheet-handle · .sheet-close, Global_CSS)
+         con su propia raíz FIJA (cubre el login o la app, siempre
+         encima de todo menos del preloader) ═══ */
+    .pwa-root {
       position: fixed;
-      left: 14px;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      z-index: 9000;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 8px 6px 14px;
-      border-radius: 999px;
-      background: #2563EB;
-      color: #ffffff;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      animation: instalar-entrada 0.35s ease;
+      inset: 0;
+      z-index: 900;
+      pointer-events: none;
+      overflow: hidden;
     }
-    #zona-instalar[hidden] { display: none; }
+    .pwa-root.abierto { pointer-events: auto; }
 
-    #btn-instalar {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: none;
-      border: none;
-      color: inherit;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      padding: 6px 0;
-      cursor: pointer;
+    /* LA FILA: envuelve sheet + avatar y BAJA CON EL DRAG; vive
+       despegada del piso (44px + safe-area — esquivar la barra de
+       Chrome en Android) y nace FUERA de la pantalla: R228, el
+       sheet SUBE desde la base como los demás sheets de la casa. */
+    .pwa-fila {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      transform: translateY(120%);
+      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
     }
+    .pwa-root.abierto .pwa-fila { transform: translateY(0); }
+    .pwa-fila.sin-transicion { transition: none; }
 
-    .zona-instalar-divisor {
-      width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    /* Envoltorio del glifo instalar (data-glifo):
-       display contents = el svg pintado es el hijo directo del
-       botón. */
-    .btn-instalar-glifo { display: contents; }
-
-    #btn-instalar-cerrar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      font-size: 13px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    @keyframes instalar-entrada {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ═══ MODO MANUAL · pasos para Androids donde Chrome no
-         ofrece el diálogo nativo (Android Go/básicos): la
-         píldora pasa a "¿Cómo instalar?" y despliega esta
-         tarjeta encima de ella ═══ */
-    #zona-instalar-pasos {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: calc(78px + env(safe-area-inset-bottom));
-      z-index: 9000;
-      max-width: 340px;
+    /* EL SHEET: abraza su contenido (el modo .ajustada de la casa
+       — nunca más del 90% de la pantalla) y viste blanco con la
+       sombra de la casa. */
+    .pwa-sheet {
+      position: relative;
+      width: min(400px, calc(100% - 24px));
+      max-height: calc(90vh - 44px - env(safe-area-inset-bottom, 0px));
       background: #ffffff;
-      color: #1f2937;
-      border-radius: 14px;
-      padding: 14px 16px 15px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
-      animation: instalar-entrada 0.35s ease;
-    }
-    #zona-instalar-pasos[hidden] { display: none; }
-
-    .zona-pasos-titulo {
-      margin: 0 0 8px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #0f172a;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      touch-action: pan-y;
     }
 
-    .zona-pasos-lista {
+    .pwa-contenido {
+      padding: 2px 22px calc(20px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+    }
+    .pwa-titulo { margin: 0 0 6px; text-align: center; }
+    .pwa-sub    { margin: 0 0 12px; text-align: center; }
+
+    .pwa-estrellas {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin: 0 0 16px;
+      color: var(--color-primario);
+    }
+    .pwa-estrellas svg { width: 16px; height: 16px; display: block; }
+
+    /* CTA · píldora de borde fino = EL BOTÓN INSTALAR DEL MENÚ
+       GLOBAL (R226 — la receta .pwa-instalar de Global_CSS,
+       re-vestida aquí): glifo download a la IZQUIERDA + letra
+       centralizada .botonSecundario del Core (16px · 400 — el gris
+       congelado #7A828A sobre la hoja clara). */
+    .pwa-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin: 0 0 4px;
+      padding: 13px 18px;
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      border-radius: 999px;
+      background: transparent;
+      color: #7A828A;
+      font-family: inherit;
+      font-size: var(--size-botonSecundario);
+      font-weight: var(--weight-botonSecundario);
+      letter-spacing: -0.1px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.15s ease;
+    }
+    .pwa-cta:active { background: rgba(15, 23, 42, 0.04); }
+    /* LA LETRA CONGELADA: .botonSecundario viste BLANCO (token
+       compartido de los botones sobre fondos oscuros) y este CTA
+       vive sobre la hoja CLARA — el gris literal #7A828A del menú
+       (.pwa-instalar, correcciones 25) para no perderse. */
+    .pwa-cta .pwa-cta-texto {
+      color: #7A828A !important;
+    }
+    .pwa-cta-icono { flex-shrink: 0; width: 17px; height: 17px; display: inline-flex; }
+    .pwa-cta-icono svg { width: 100%; height: 100%; display: block; }
+
+    /* MODO MANUAL: sin boleto vivo el CTA sale y quedan LOS PASOS
+       DEL SISTEMA (Android: el menú de Chrome ⋮ · iOS: Compartir →
+       Añadir a pantalla de inicio). */
+    .pwa-pasos {
+      list-style: none;
       margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 6px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #334155;
+      padding: 0;
+      display: none;
+      gap: 12px;
     }
-    .zona-pasos-lista b { color: #0f172a; }
+    .pwa-root.modo-manual .pwa-cta { display: none; }
+    .pwa-root.modo-manual .pwa-pasos { display: grid; }
+    .pwa-root.modo-manual .pwa-pasos li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .pwa-paso-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #EFF6FF;
+      border: 1.5px solid var(--color-primario);
+      color: var(--color-primario);
+      font-size: var(--size-subtitulo);
+      font-weight: var(--weight-subtitulo);
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-paso-txt { text-align: left; }
+
+    /* EL AVATAR · el icono local cruza el borde superior del sheet
+       (modelo Farmatodo); el JS lo ancla al borde real (top). */
+    .pwa-avatar {
+      position: absolute;
+      left: 50%;
+      width: 62px;
+      height: 62px;
+      margin-left: -31px;
+      border-radius: 15px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+      background: #ffffff;
+      pointer-events: none;
+    }
+    .pwa-avatar img { width: 100%; height: 100%; display: block; border-radius: 12px; }
