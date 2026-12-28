@@ -99,11 +99,17 @@
     }
 
     /* LA PANTALLA ESTÁTICA (orden del dueño): el foco de
-       cualquier campo NO empuja la vista — al focusin y al
-       resize (el ajuste del teclado) la vista vuelve al tope.
-       Los listeners viven en el ÁREA del login (guard dataset —
-       un solo enganche aunque el login se repinte) y el del
-       resize solo actúa en modo en-acceso. */
+       cualquier campo NO empuja la vista. CORRECCIONES 26 (el
+       foco en Clave y en el código OTP movía la pantalla en el
+       teléfono real): el tope se sostiene EN VIVO mientras un
+       campo del login viva enfocado — al focusin la vista vuelve
+       al tope (ahora + doble rAF + el ajuste tardío del teclado)
+       y CADA evento scroll del navegador se devuelve mientras
+       haya un campo vivo (guard en focusout); el resize (el
+       ajuste del teclado) también vuelve al tope. Los listeners
+       viven en el ÁREA del login (guard dataset — un solo
+       enganche aunque el login se repinte) y el guard global
+       solo actúa en modo en-acceso. */
     function _engancharEstatica_() {
       var area = document.getElementById('pantallaArea');
       if (!area || area.dataset.estatica === '1') return;
@@ -117,10 +123,27 @@
         if (wrap) wrap.scrollTop = 0;
       };
 
-      area.addEventListener('focusin', function () {
-        requestAnimationFrame(sostener);
-        setTimeout(sostener, 60);   /* el ajuste del teclado llega después */
+      var focoVivo = null;
+      area.addEventListener('focusin', function (e) {
+        if (e.target && e.target.tagName &&
+            (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+          focoVivo = e.target;
+          sostener();
+          requestAnimationFrame(sostener);
+          setTimeout(sostener, 60);
+          setTimeout(sostener, 160);
+        }
       });
+      area.addEventListener('focusout', function () {
+        focoVivo = null;
+      });
+      /* EL GUARD EN VIVO: el navegador empuja para revelar el
+         campo, cada scroll se devuelve — la pantalla QUEDA
+         ESTÁTICA (el dueño: «no se debe mover con el foco»). */
+      window.addEventListener('scroll', function () {
+        if (!focoVivo || !document.body.classList.contains('en-acceso')) return;
+        if (window.scrollY !== 0) sostener();
+      }, { passive: true });
       window.addEventListener('resize', function () {
         if (!document.body.classList.contains('en-acceso')) return;
         sostener();
@@ -197,15 +220,20 @@
     function _footerHTML_() {
       var arranque = _arranque_();
       var version = _version_();
+      /* FALLBACKS REALES (correcciones 26 · orden 1): con el pool
+         VIEJO desplegado los textos quedaban vacíos y la tarjeta
+         translúcida se veía SIN contenido (la imagen del dueño).
+         Cero cadenas vacías: si el pool no trae el texto, lo
+         muestra el fallback del propio flujo. */
       return '<div class="acceso-footer">' +
 
         '<div class="acceso-soporte">' +
           '<div class="acceso-soporte-texto">' +
             '<div class="acceso-soporte-titulo subtitulo">' +
-              _esc_(arranque.soporteTitulo || '') +
+              _esc_(arranque.soporteTitulo || '¿Necesitas ayuda?') +
             '</div>' +
             '<div class="acceso-soporte-sub textoSecundario">' +
-              _esc_(arranque.soporteSub || '') +
+              _esc_(arranque.soporteSub || 'Contáctanos para recibir asistencia.') +
             '</div>' +
           '</div>' +
           '<a class="acceso-soporte-btn botonSecundario" id="btnSoporteLogin" ' +
@@ -243,6 +271,10 @@
       if (!area) return;
 
       document.body.classList.add('en-acceso');
+      /* EL FONDO RAÍZ TAMBIÉN (correcciones 26 · orden 3): la
+         franja inferior del navegador iOS muestra el fondo del
+         <html> — si no se tiñe, asoma un azul diferente. */
+      document.documentElement.classList.add('en-acceso');
       _tema_(TEMA_ACCESO);
 
       var arranque = (window.SISTEMA && window.SISTEMA.arranque) || {};
@@ -287,6 +319,12 @@
                   '<label for="inputAccesoClave" class="tituloCampo">' + _esc_(arranque.clave || 'Clave') + '</label>' +
                   '<button type="button" class="ojito" id="ojitoAcceso" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
                 '</div>' +
+
+                /* EL ERROR DEL ACCESO, BAJO EL CAMPO CLAVE
+                   (correcciones 26 · órdenes 6-7): fuera la
+                   píldora en el acceso — el texto se ve JUNTO al
+                   campo, letra .textoPrimario en rojo. */
+                '<div class="acceso-error textoPrimario" id="errorAcceso" hidden></div>' +
 
                 /* LA RECUPERACIÓN POR OTP: el enlace abre los
                    tres pasos dentro de la tarjeta. */
@@ -457,6 +495,7 @@
         iClave:   area.querySelector('#inputAccesoClave'),
         ojitoAcceso: area.querySelector('#ojitoAcceso'),
         btnEntrar:area.querySelector('#btnAccesoEntrar'),
+        errorAcceso: area.querySelector('#errorAcceso'),
         btnRecuperar: area.querySelector('#btnRecuperar'),
         vistaRecup1: area.querySelector('#vistaRecup1'),
         fRecCorreo:  area.querySelector('#fieldRecupCorreo'),
@@ -678,20 +717,33 @@
       el.btnGuardar.disabled = !ok;
     }
 
-    /* LA LIMPIEZA DEL ACCESO: los errores del ACCESO le pasan a
-       window.avisoError el callback _limpiarAcceso_ (corre con la
-       ✕, con la expiración o cuando otra píldora reemplaza a la
-       viva): campos vacíos, puerta cerrada y el botón Entrar
-       INACTIVO de nuevo. */
+    /* LA LIMPIEZA DEL ACCESO: los errores del ACCESO se pintan
+       bajo el campo clave; al cerrar/reintentar, la limpieza
+       vacía el texto, los campos y las puertas. */
     function _limpiarAcceso_() {
       if (!el.iCorreo || !el.iClave) return;
       el.iCorreo.value = '';
       el.iClave.value  = '';
       el.fCorreo.classList.remove('activo');
       el.fClave.classList.remove('activo');
+      if (el.errorAcceso) {
+        el.errorAcceso.hidden = true;
+        el.errorAcceso.textContent = '';
+      }
       _puertaClave_();      /* puerta cerrada + ojito apagado */
       _puertaEntrar_();     /* botón INACTIVO de nuevo */
       try { el.iCorreo.focus(); } catch (_) {}
+    }
+
+    /* EL CANAL DE ERROR DEL ACCESO (correcciones 26 · órdenes
+       6-7): el texto se pinta BAJO EL CAMPO CLAVE (letra
+       .textoPrimario · rojo #dc2626 — CSS .acceso-error), no en
+       píldora — el usuario lo ve junto al campo. La
+       recuperación y el cambio obligatorio siguen en píldora. */
+    function _errorAcceso_(texto) {
+      if (!el.errorAcceso || !texto) return;
+      el.errorAcceso.textContent = String(texto);
+      el.errorAcceso.hidden = false;
     }
 
     /* El POOL ÚNICO de avisos de clave (SISTEMA.claves — 03
@@ -767,20 +819,29 @@
 
           /* UN SOLO aviso para TODO fallo del acceso (correo
              inexistente, frase mala, cuenta bloqueada y tope de
-             ritmo suenan IGUAL), con la LIMPIEZA al cerrarse. */
+             ritmo suenan IGUAL) — pintado BAJO EL CAMPO CLAVE
+             (correcciones 26 · órdenes 6-7: fuera la píldora en
+             el acceso), texto del pool: «Correo o clave
+             incorrecta». */
           if (msg === 'TIMEOUT') {
             /* El corte del timeout NO es culpa de la red del
                usuario — el servidor tardó. Texto honesto propio. */
-            window.avisoError(arranque.accesoTardanza ||
-              'El servidor tardó demasiado', null, _limpiarAcceso_);
+            _errorAcceso_(arranque.accesoTardanza || 'El servidor tardó demasiado');
           } else if (msg === 'RESPUESTA_NO_JSON' || /^HTTP_/.test(msg) ||
                      msg === 'SIN_URL_EXEC' || msg === 'ERROR_INTERNO') {
-            window.avisoError(arranque.accesoRed ||
-              'No se pudo conectar', null, _limpiarAcceso_);
+            _errorAcceso_(arranque.accesoRed || 'No se pudo conectar');
           } else {
-            window.avisoError(arranque.accesoInvalido ||
-              'Correo o clave incorrecta', null, _limpiarAcceso_);
+            _errorAcceso_(arranque.accesoInvalido || 'Correo o clave incorrecta');
           }
+
+          /* LA CLAVE SE BORRA al fallar (ya no vale); el correo
+             queda para reintentar. El error vive visible hasta el
+             próximo intento o la limpieza. */
+          if (el.iClave) {
+            el.iClave.value = '';
+            el.fClave.classList.remove('activo');
+          }
+          _puertaEntrar_();
         });
     }
 
@@ -1060,6 +1121,7 @@
        ============================================================ */
     function finAcceso() {
       document.body.classList.remove('en-acceso');
+      document.documentElement.classList.remove('en-acceso');
       _tema_(TEMA_APP);
     }
 

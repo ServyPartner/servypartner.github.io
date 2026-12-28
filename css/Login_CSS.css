@@ -12,7 +12,7 @@ RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
                  formulario viste las clases centrales (Core +
                  Tipografia_CSS); los ERRORES viajan en la píldora
                  .avisoError.
-VERSIÓN:         2.3
+VERSIÓN:         2.4
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
                  Login_Script.html · Telefono.html ·
                  Global_Menu_Script.html (window.Global.abrirLegal)
@@ -48,6 +48,21 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
     background-image: linear-gradient(180deg,
       #60A5FA 0%, #93C5FD 100%) !important;
     background-repeat: no-repeat !important;
+  }
+
+  /* EL HTML TAMBIÉN SE TIÑE (correcciones 26, círculo amarillo):
+     la franja inferior del navegador iOS (el rebote del scroll y
+     el hueco tras la barra) muestra el fondo del DOCUMENTO RAÍZ —
+     si el html queda sin pintar asoma el blanco-azulado de la app
+     y crea fricción con el azul. Login_Script sube/baja la clase
+     en el <html> junto con la del body: mismo degradado, pantalla
+     continua de punta a punta, sin un azul diferente. */
+  html.en-acceso {
+    background-color: #60A5FA !important;
+    background-image: linear-gradient(180deg,
+      #60A5FA 0%, #93C5FD 100%) !important;
+    background-repeat: no-repeat !important;
+    min-height: 100% !important;
   }
 
   body.en-acceso .area-contenido {
@@ -197,38 +212,55 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
      FUERA de la tarjeta blanca:
      · la tarjeta de soporte: blanco translúcido con borde suave
        — .subtitulo pregunta · .textoSecundario subtítulo ·
-       botón Soporte con la CLASE .botonSecundario (letra y caja
-       central — Tipografia_CSS + Core_CSS);
+       botón Soporte con la CLASE .botonSecundario (letra y voz
+       central — Tipografia_CSS) vestida AQUÍ con caja blanca
+       local para que se note (correcciones 26, círculo rojo 1);
      · la línea de crédito .cita: © año · empresa · versión del
        PARTNERJSON (SISTEMA.root.appPartner) + Privacidad ·
-       Términos (Global.abrirLegal). Sobre el azul la .cita se
-       tiñe blanco translúcido (contexto — el color maestro
+       Términos (Global.abrirLegal) EN AZUL PRIMARIO (26 · orden
+       5 — el blanco suave no se leía). Sobre el azul la .cita
+       se tiñe blanco translúcido (contexto — el color maestro
        #1f2937 queda intacto para el resto de la app).
+     · MÁS ARRIBA (correcciones 26 · orden 2): la barra inferior
+       de Safari tapaba la línea de crédito — el footer respira
+       48px + el safe-area del dispositivo.
      ============================================================ */
   .acceso-footer {
     position: absolute;
     left: 16px;
     right: 16px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px));
   }
   .acceso-soporte {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    background: rgba(255, 255, 255, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 14px;
     padding: 12px 14px;
   }
   .acceso-soporte .acceso-soporte-titulo { margin: 0; }
   .acceso-soporte .acceso-soporte-sub { margin: 2px 0 0; }
-  .acceso-soporte-btn { flex-shrink: 0; text-decoration: none; }
+  /* EL BOTÓN SOPORTE · caja BLANCA local (correcciones 26, orden
+     del dueño: «debe ser de algún color secundario para que se
+     pueda notar, puede ser un poco blanco») — la voz sigue
+     viniendo de .botonSecundario (16px · 400 · 1.2 · -0.1px), el
+     color y el fondo visten aquí para que el botón se lea sobre
+     la zona translúcida. */
+  .acceso-soporte-btn {
+    flex-shrink: 0;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(255, 255, 255, 0.92);
+    color: #1f2937 !important;
+  }
 
   .acceso-legal {
     margin: 10px 4px 0;
     text-align: center;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.9);
   }
   .acceso-legal .acceso-legal-enlace {
     background: none;
@@ -237,7 +269,23 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
     margin: 0;
     font: inherit;
     letter-spacing: inherit;
-    color: rgba(255, 255, 255, 0.95);
+    /* EN AZUL PRIMARIO (correcciones 26, orden 5: el blanco
+       translúcido no se leía sobre el azul) — el azul oficial
+       #2563EB, cero color nuevo. */
+    color: var(--color-primario) !important;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ============================================================
+     EL ERROR DEL ACCESO, BAJO EL CAMPO CLAVE (correcciones 26 ·
+     órdenes 6-7: la píldora no va en el login — el texto se ve
+     JUNTO al campo y con la letra maestra .textoPrimario en
+     rojo #dc2626, el inválido del sistema, cero color nuevo).
+     Login_Script lo llena con el texto del pool y lo vacía al
+     limpiar el acceso.
+     ============================================================ */
+  .acceso-error {
+    margin: 8px 0 0;
+    color: #dc2626;
   }
