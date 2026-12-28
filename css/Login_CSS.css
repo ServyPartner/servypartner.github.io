@@ -3,19 +3,18 @@
 ARCHIVO:         Login_CSS.html
 PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
-                 tarjeta con el wordmark dentro, ancla 3%), fondo y
-                 franjas del cromo con el DEGRADADO DEL PRELOADER
-                 (180deg #60A5FA → #93C5FD), espaciados del dueño
-                 (33px wordmark→título · aire del subtítulo reducido
-                 un 33% · 16px campo clave→Volver), FOOTER de soporte
-                 translúcido + línea de crédito con legales. El
-                 formulario viste las clases centrales (Core +
-                 Tipografia_CSS); los ERRORES viajan en la píldora
-                 .avisoError.
-VERSIÓN:         2.5
+                 tarjeta con el wordmark dentro, ancla 5%), fondo y
+                 franjas del cromo con el MISMO AZUL LISO #60A5FA,
+                 espaciados del dueño (33px wordmark→título · aire del
+                 subtítulo reducido un 33% · error dentro del campo
+                 clave · 16px campo clave→Volver), FOOTER de tres
+                 líneas centradas (pregunta + soporte · legales ·
+                 crédito .cita). El formulario viste las clases
+                 centrales (Core + Tipografia_CSS); la píldora
+                 .avisoError queda para la recuperación y el cambio
+                 obligatorio.
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
-                 Login_Script.html · Telefono.html ·
-                 Global_Menu_Script.html (window.Global.abrirLegal)
+                 Login_Script.html · Telefono.html
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
@@ -26,56 +25,51 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   body.en-acceso .filtros-wrap { display: none; }
 
   /* ============================================================
-     LAS FRANJAS Y EL FONDO · DEGRADADO DEL PRELOADER (orden del
-     dueño: «revisa cómo lo pinta el preloader y píntalo así
-     mismo» — el preloader viste html.preloader-activo y su
-     overlay con 180deg #60A5FA → #93C5FD).
+     LAS FRANJAS Y EL FONDO · UN SOLO AZUL LISO (orden del dueño:
+     el color del login NO cambia de tono al quitarse el
+     preloader — raíz, lienzo y franjas del cromo visten el
+     MISMO #60A5FA liso).
 
      · PC: el DOCUMENTO conserva SU FONDO OSCURO de siempre (el
        radial de Core_CSS) — el azul vive SOLO dentro del marco:
        la tarjeta, el lienzo y las franjas del cromo (.status y
-       .safari-bottom, que en el shell visten blanco y aquí
-       reciben los EXTREMOS del degradado). Sus cápsulas y
-       botones pasan a transparentes para que la franja se lea
-       lisa, como la pinta el preloader. Nada pinta fuera del
-       marco.
+       .safari-bottom, que en el shell visten blanco y aquí visten
+       el azul liso). Sus cápsulas y botones pasan a transparentes
+       para que la franja se lea lisa. Nada pinta fuera del marco.
      · TELÉFONO REAL: el documento sí se tiñe azul (el rebote del
        scroll queda dibujado) y el chrome lo lleva el meta
-       theme-color que sube Login_Script.
+       theme-color que sube Login_Script (#60A5FA — el mismo azul).
      ============================================================ */
   body.is-mobile.en-acceso {
     background-color: #60A5FA !important;
-    background-image: linear-gradient(180deg,
-      #60A5FA 0%, #93C5FD 100%) !important;
-    background-repeat: no-repeat !important;
   }
 
-  /* EL HTML TAMBIÉN SE TIÑE (correcciones 26, círculo amarillo):
-     la franja inferior del navegador iOS (el rebote del scroll y
-     el hueco tras la barra) muestra el fondo del DOCUMENTO RAÍZ —
-     si el html queda sin pintar asoma el blanco-azulado de la app
-     y crea fricción con el azul. Login_Script sube/baja la clase
-     en el <html> junto con la del body: mismo degradado, pantalla
-     continua de punta a punta, sin un azul diferente. */
+  /* EL HTML TAMBIÉN SE TIÑE: la franja inferior del navegador iOS
+     (el rebote del scroll y el hueco tras la barra) muestra el
+     fondo del DOCUMENTO RAÍZ — si el html queda sin pintar asoma
+     el blanco-azulado de la app y crea fricción con el azul.
+     Login_Script sube/baja la clase en el <html> junto con la del
+     body: UN SOLO AZUL LISO en raíz, lienzo y franjas — el mismo
+     color en toda la pantalla, en Safari y en el PWA, y NADA que
+     cambie de tono al pasar del preloader al login. */
   html.en-acceso {
     background-color: #60A5FA !important;
-    background-image: linear-gradient(180deg,
-      #60A5FA 0%, #93C5FD 100%) !important;
-    background-repeat: no-repeat !important;
     min-height: 100% !important;
   }
 
   body.en-acceso .area-contenido {
     background-color: #60A5FA;
-    background-image: linear-gradient(180deg,
-      #60A5FA 0%, #60A5FA 34%, #93C5FD 100%);
+    /* FUERA EL DEGRADADO DEL LIENZO DE LA APP (Core_CSS pinta
+       .area-contenido con su gradiente blanco→azulado): en el
+       login el lienzo es el AZUL LISO — un solo tono. */
+    background-image: none;
   }
 
   body.en-acceso .status {
-    background: #60A5FA;            /* el arranque del degradado */
+    background: #60A5FA;
   }
   body.en-acceso .safari-bottom {
-    background: #93C5FD;            /* el cierre del degradado  */
+    background: #60A5FA;
   }
   body.en-acceso .safari-bottom .circle-btn,
   body.en-acceso .safari-bottom .url-capsule {
@@ -88,13 +82,13 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
 
   /* ============================================================
-     EL CONTENEDOR ÚNICO · LA TARJETA BLANCA. COMIENZA AL 3% del
-     alto (orden del dueño: «cambiar a un 3% de alto la tarjeta
-     del login»): el contenido crece y mengua HACIA ABAJO desde
-     el ancla y la pantalla no se re-centra al alternar vistas.
-     Fondo blanco, esquinas redondeadas y sombra suave sobre el
-     azul. El scroll solo entra como salvavidas (teclado abierto,
-     pantallas bajas) y SIN BARRA VISIBLE.
+     EL CONTENEDOR ÚNICO · LA TARJETA BLANCA. COMIENZA AL 5% del
+     alto (orden del dueño: «bajar el ancla de 3% a 5% del inicio
+     de la pantalla»): el contenido crece y mengua HACIA ABAJO
+     desde el ancla y la pantalla no se re-centra al alternar
+     vistas. Fondo blanco, esquinas redondeadas y sombra suave
+     sobre el azul. El scroll solo entra como salvavidas
+     (teclado abierto, pantallas bajas) y SIN BARRA VISIBLE.
      ============================================================ */
   .acceso-wrap {
     position: relative;
@@ -107,7 +101,7 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
 
   .acceso-caja {
     position: absolute;
-    top: 3%;
+    top: 5%;
     left: 20px;
     right: 20px;
     max-width: 340px;
@@ -205,25 +199,23 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
 
   /* ============================================================
-     EL FOOTER DEL LOGIN (orden del dueño con imagen: «Tarjeta
-     compacta de soporte… en una zona translúcida que armoniza
-     con el azul y no roba protagonismo a la tarjeta blanca» +
-     «footer minimalista .cita»). Vive AL PIE de la pantalla,
-     FUERA de la tarjeta blanca:
-     · la tarjeta de soporte: blanco translúcido con borde suave
-       — .subtitulo pregunta · .textoSecundario subtítulo ·
-       botón Soporte con la CLASE .botonSecundario (letra y voz
-       central — Tipografia_CSS) vestida AQUÍ con caja blanca
-       local para que se note (correcciones 26, círculo rojo 1);
-     · la línea de crédito .cita: © año · empresa · versión del
-       PARTNERJSON (SISTEMA.root.appPartner) + Privacidad ·
-       Términos (Global.abrirLegal) EN AZUL PRIMARIO (26 · orden
-       5 — el blanco suave no se leía). Sobre el azul la .cita
-       se tiñe blanco translúcido (contexto — el color maestro
-       #1f2937 queda intacto para el resto de la app).
-     · MÁS ARRIBA (correcciones 26 · orden 2): la barra inferior
-       de Safari tapaba la línea de crédito — el footer respira
-       48px + el safe-area del dispositivo.
+     EL FOOTER DEL LOGIN (orden del dueño con imagen: TRES LÍNEAS
+     centradas + «footer minimalista .cita»). Vive AL PIE de la
+     pantalla, FUERA de la tarjeta blanca:
+     · línea 1: la pregunta «¿Problemas para iniciar sesión?»
+       (.textoPrimario — la letra maestra) con el enlace
+       «Contactar a soporte» (.enlacesOpciones — la MISMA voz de
+       ¿Olvidaste tu clave?, Tipografia_CSS; abre el canal de
+       WhatsApp de la central);
+     · línea 2: Privacidad · Términos EN AZUL PRIMARIO (abren el
+       sheet legal propio del login — el blanco suave no se leía);
+     · línea 3: la línea de crédito .cita: © año · empresa ·
+       versión del PARTNERJSON (SISTEMA.root.appPartner). Sobre
+       el azul la .cita se tiñe blanco translúcido (contexto — el
+       color maestro #1f2937 queda intacto para el resto de la
+       app).
+     · La barra inferior de Safari tapaba la línea de crédito —
+       el footer respira 48px + el safe-area del dispositivo.
      ============================================================ */
   .acceso-footer {
     position: absolute;
@@ -231,85 +223,74 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
     right: 16px;
     bottom: calc(48px + env(safe-area-inset-bottom, 0px));
   }
-  .acceso-soporte {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    background: rgba(255, 255, 255, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 14px;
-    padding: 12px 14px;
+
+  /* LAS LÍNEAS DEL FOOTER (orden del dueño con imagen): TRES
+     líneas centradas — la pregunta «¿Problemas para iniciar
+     sesión?» (.textoPrimario, la letra maestra) con el enlace
+     «Contactar a soporte» (la MISMA voz de ¿Olvidaste tu clave?,
+     .enlacesOpciones — Tipografia_CSS), los legales y la línea
+     de crédito .cita. */
+  .acceso-footer-linea {
+    text-align: center;
+    margin: 0 0 7px;
+    line-height: 1.45;
   }
-  .acceso-soporte .acceso-soporte-titulo { margin: 0; }
-  .acceso-soporte .acceso-soporte-sub { margin: 2px 0 0; }
-  /* EL BOTÓN SOPORTE · caja BLANCA TRANSLÚCIDA local
-     (correcciones 26: que se note · correcciones 27, orden del
-     dueño: «el blanco es mu blanco, dale un poco de
-     transparencia» + «el alto del botón debe ser igual al alto
-     del botón cta (Entrar)») — el fondo baja a 0.65 y el ALTO
-     se iguala EN RUNTIME (Login_Script._igualarAltos_ mide el
-     Entrar y fija el min-height del Soporte: las voces difieren
-     por diseño del sistema — secundario 16px · primario 15px —
-     la caja no). El .botonSecundario ya centra con flex, así
-     que aquí NO se pisa el padding vertical. */
-  .acceso-soporte-btn {
-    flex-shrink: 0;
-    text-decoration: none;
-    background: rgba(255, 255, 255, 0.65);
-    border-color: rgba(255, 255, 255, 0.75);
-    /* EL PADDING VERTICAL SE PISA A 0: la caja central del
-       secundario (12px 24px — Core_CSS) vencería al min-height
-       del runtime; con el vertical a 0 el ALTO lo fija la
-       medida del Entrar (_igualarAltos_) y el flex centra la
-       letra. El horizontal queda intacto. */
-    padding-top: 0;
-    padding-bottom: 0;
-    color: #1f2937 !important;
+  .acceso-footer-linea .acceso-soporte-enlace {
+    margin-left: 6px;
   }
 
   .acceso-legal {
-    margin: 10px 4px 0;
+    margin: 0 4px;
     text-align: center;
     color: rgba(255, 255, 255, 0.9);
   }
-  .acceso-legal .acceso-legal-enlace {
+  .acceso-legal .acceso-legal-enlace,
+  .acceso-footer-linea .acceso-legal-enlace {
     background: none;
     border: none;
     padding: 0;
     margin: 0;
     font: inherit;
     letter-spacing: inherit;
-    /* EN AZUL PRIMARIO (correcciones 26, orden 5: el blanco
-       translúcido no se leía sobre el azul) — el azul oficial
-       #2563EB, cero color nuevo. */
+    /* EN AZUL PRIMARIO — el blanco translúcido no se leía sobre
+       el azul; el azul oficial del token, cero color nuevo. */
     color: var(--color-primario) !important;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
   /* ============================================================
-     EL ERROR DEL ACCESO, BAJO EL CAMPO CLAVE (correcciones 26 ·
-     órdenes 6-7: la píldora no va en el login — el texto se ve
-     JUNTO al campo y con la letra maestra .textoPrimario en
-     rojo #dc2626, el inválido del sistema, cero color nuevo).
-     Login_Script lo llena con el texto del pool y lo vacía al
-     limpiar el acceso.
+     EL ERROR DEL ACCESO, DENTRO DEL CAMPO CLAVE: nace pegado al
+     borde inferior del campo (el margen inferior del .form-field
+     queda POR DEBAJO del aviso — cero hueco), letra
+     .textoPrimario en rojo #dc2626, el inválido del sistema,
+     cero color nuevo. El selector con el ID vence a cualquier
+     orden de hojas: el rojo no se discute. Login_Script lo
+     llena con el texto del pool, lo enciende con .visible
+     (transición de opacidad) y lo apaga al vencer el tiempo del
+     pool (arranque.tiempoError).
      ============================================================ */
   .acceso-error {
-    margin: 8px 0 0;
-    color: #dc2626;
+    margin: 6px 0 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  #errorAcceso {
+    color: #dc2626 !important;   /* el rojo del error, blindado contra .textoPrimario */
+  }
+  .acceso-error.visible {
+    opacity: 1;
   }
 
   /* ============================================================
-     EL SHEET LEGAL (correcciones 27 · orden 5: «el enlace
-     Privacidad y Términos no abre ningún sheet — aplícale esa
-     acción que muestre el sheet de cada uno»). Clases locales
-     del login con el MISMO look del sistema de sheets (overlay
-     oscuro + caja blanca que sube desde abajo, esquinas
-     arriba, scroll interno, botón close con glifo del sistema):
-     el login no carga las hojas del menú global. La caja sube
-     con translateY + opacity (.abierto), sale al revés
+     EL SHEET LEGAL (orden del dueño: «el enlace Privacidad y
+     Términos no abre ningún sheet — aplícale esa acción que
+     muestre el sheet de cada uno»). Clases locales del login
+     con el MISMO look del sistema de sheets (overlay oscuro +
+     caja blanca que sube desde abajo, esquinas arriba, scroll
+     interno, botón close con glifo del sistema): el login no
+     carga las hojas del menú global. La caja sube con
+     translateY + opacity (.abierto), sale al revés
      (Login_Script la desmonta tras 220ms). Ancho completo,
      máx. 460px centrado, máx. 85% del alto con scroll interno
      — el contenido largo (Términos) scrollea DENTRO.

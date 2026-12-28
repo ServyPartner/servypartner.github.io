@@ -473,6 +473,9 @@
 
   /* ============================================================
      HELPERS GLOBALES · WhatsApp (Soporte → canal de la central)
+     limpiarTelefono queda EXPUESTA en window.limpiarTelefono:
+     el login construye su enlace de soporte con ESTA MISMA
+     normalización (un solo criterio de número en toda la app).
      ============================================================ */
 
   function limpiarTelefono(numero) {
@@ -485,6 +488,8 @@
     if (soloDigitos.indexOf('58') === 0) return soloDigitos;
     return '58' + soloDigitos;
   }
+
+  window.limpiarTelefono = limpiarTelefono;
 
   function abrirWhatsapp(numero, mensaje) {
     var numeroLimpio = limpiarTelefono(numero);

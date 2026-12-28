@@ -251,10 +251,7 @@
     }
 
     /* ============================================================
-       LA LIMPIEZA DIVIDIDA (correcciones 27 · orden del dueño:
-       «dividir esa limpieza — limpiarTodo() y apagarSesiones(),
-       es posible? entonces hazlo de una vez» — SÍ y YA está
-       dividida):
+       LA LIMPIEZA DIVIDIDA (el dueño las llama desde la consola):
        · window.limpiarTodo() — borra los DATOS del dispositivo
          (caché de perfil, refrescos y cualquier otra clave del
          origen) SIN tocar la sesión: partner_sesion y el
@@ -264,7 +261,9 @@
          limpió.
        · window.apagarSesiones() — la EMERGENCIA: cierra TODAS
          las sesiones de la app de golpe (avanza la ERA del
-         backend — 02 Seguridad.gs) y deja los DATOS intactos.
+         backend — la acción 'apagarSesiones' del doPost corre
+         apagarSesiones() de 02 Cache.gs, que delega en
+         02 Seguridad.gs) y deja los DATOS intactos.
          Corre con la sesión viva (el token viaja en postBackend
          desde window.TOKEN_SESION); al OK la sesión local muere
          también (su token quedó fuera de la era) y el acceso

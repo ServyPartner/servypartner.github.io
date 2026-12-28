@@ -41,7 +41,8 @@
        el contenido de la tabla Partner). De aquí salen la
        EMPRESA del © (main.marca), la VERSIÓN del footer
        (appPartner.version — orden del dueño) y el canal de
-       WhatsApp del soporte (lo sirve window.Global). */
+       WhatsApp del soporte (admin.whatsapp + appPartner.
+       mesajeSoporte). */
     function _root_() {
       return (window.SISTEMA && window.SISTEMA.root) || {};
     }
@@ -56,18 +57,19 @@
       return (r.appPartner && r.appPartner.version) || '';
     }
     function _whatsapp_() {
-      /* EL MENSAJE DE SOPORTE (correcciones 27 · orden del dueño:
-         «el mensaje de soporte vamos a aplicarle ahora el mensaje
-         de WS de un campo en ROOTJSON llamado mesajeSoporte») —
-         el texto PRELLENADO del chat sale del campo nuevo
-         root.appPartner.mesajeSoporte. El enlace se construye
-         AQUÍ MISMO (el login no depende del esqueleto): número
-         del admin + ?text= codificado. Fallback honesto: el
-         mensaje del admin, como el resto de la app. */
+      /* EL ENLACE DE SOPORTE: número del admin con la MISMA
+         normalización de la app (window.limpiarTelefono — Global
+         quita el 0 inicial y antepone el prefijo 58 del país;
+         sin esa forma el número no existe en WhatsApp) y el
+         texto PRELLENADO del chat sale de root.appPartner.
+         mesajeSoporte. Fallback honesto: el mensaje del admin,
+         como el resto de la app. */
       var r = _root_();
       var admin = r.admin || {};
-      var numero = String(admin.whatsapp || '').replace(/\D/g, '');
-      if (!numero) return '#';
+      var numero = (typeof window.limpiarTelefono === 'function')
+        ? window.limpiarTelefono(admin.whatsapp)
+        : '';
+      if (!numero || numero.length < 10) return '#';
       var mensaje = String((r.appPartner && r.appPartner.mesajeSoporte) ||
                            admin.mensajeWhatsapp || '');
       return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensaje);
@@ -218,6 +220,12 @@
                   'vistaRecup3', 'vistaCambio'];
 
     function mostrarVista(id) {
+      if (id !== 'vistaAcceso') {
+        /* Al abandonar la vista del acceso, el aviso del error
+           muere con su temporizador: no limpia campos ni roba el
+           foco mientras el usuario está en otro paso. */
+        _apagarErrorAcceso_();
+      }
       for (var i = 0; i < VISTAS.length; i++) {
         var v = document.getElementById(VISTAS[i]);
         if (v) v.hidden = (VISTAS[i] !== id);
@@ -336,48 +344,44 @@
       '</button>';
     }
 
-    /* EL FOOTER DEL LOGIN (orden del dueño con imagen): la
-       tarjeta compacta de soporte en ZONA TRANSLÚCIDA (botón
-       Soporte con .botonSecundario — el MISMO canal de WhatsApp
-       de la central) y la línea de crédito .cita: © año ·
-       empresa · versión del PARTNERJSON + Privacidad · Términos
-       (abren la MISMA hoja legal del menú). Textos de
+    /* EL FOOTER DEL LOGIN (orden del dueño con imagen): TRES
+       LÍNEAS centradas — la pregunta con el enlace «Contactar a
+       soporte» (la MISMA voz tipográfica de ¿Olvidaste tu clave?,
+       .enlacesOpciones; abre el canal de WhatsApp de la central
+       con el mensaje prellenado), los legales (abren la MISMA
+       hoja legal del menú) y la línea de crédito .cita:
+       © año · empresa · versión del PARTNERJSON. Textos de
        SISTEMA.arranque — cero texto suelto. */
     function _footerHTML_() {
       var arranque = _arranque_();
       var version = _version_();
-      /* FALLBACKS REALES (correcciones 26 · orden 1): con el pool
-         VIEJO desplegado los textos quedaban vacíos y la tarjeta
-         translúcida se veía SIN contenido (la imagen del dueño).
-         Cero cadenas vacías: si el pool no trae el texto, lo
-         muestra el fallback del propio flujo. */
+      /* FALLBACKS REALES: cero cadenas vacías — si el pool no
+         trae el texto, lo muestra el fallback del propio flujo. */
       return '<div class="acceso-footer">' +
 
-        '<div class="acceso-soporte">' +
-          '<div class="acceso-soporte-texto">' +
-            '<div class="acceso-soporte-titulo subtitulo">' +
-              _esc_(arranque.soporteTitulo || '¿Necesitas ayuda?') +
-            '</div>' +
-            '<div class="acceso-soporte-sub cita">' +
-              _esc_(arranque.soporteSub || 'Contáctanos para recibir asistencia.') +
-            '</div>' +
-          '</div>' +
-          '<a class="acceso-soporte-btn botonSecundario" id="btnSoporteLogin" ' +
+        '<div class="acceso-footer-linea">' +
+          '<span class="textoPrimario">' +
+            _esc_(arranque.soportePregunta || '¿Problemas para iniciar sesión?') +
+          '</span> ' +
+          '<a class="enlacesOpciones acceso-soporte-enlace" id="btnSoporteContacto" ' +
              'href="' + _esc_(_whatsapp_()) + '" target="_top" rel="noopener">' +
-            _esc_(arranque.soporteBoton || 'Soporte') +
+            _esc_(arranque.soporteEnlace || 'Contactar a soporte') +
           '</a>' +
         '</div>' +
 
-        '<div class="acceso-legal cita">' +
-          '© ' + new Date().getFullYear() + ' ' + _esc_(_empresa_()) +
-          (version ? ' · v' + _esc_(version) : '') +
-          ' <button type="button" class="acceso-legal-enlace" id="legalPrivacidad">' +
+        '<div class="acceso-footer-linea">' +
+          '<button type="button" class="acceso-legal-enlace" id="legalPrivacidad">' +
             _esc_(arranque.legalPrivacidad || 'Privacidad') +
           '</button>' +
           ' · ' +
           '<button type="button" class="acceso-legal-enlace" id="legalTerminos">' +
             _esc_(arranque.legalTerminos || 'Términos') +
           '</button>' +
+        '</div>' +
+
+        '<div class="acceso-legal cita">' +
+          '© ' + new Date().getFullYear() + ' ' + _esc_(_empresa_()) +
+          (version ? ' · v' + _esc_(version) : '') +
         '</div>' +
 
       '</div>';
@@ -444,13 +448,16 @@
                   '<input type="password" id="inputAccesoClave" placeholder=" " class="form-input campoEditable con-ojo" maxlength="64" autocomplete="current-password" disabled>' +
                   '<label for="inputAccesoClave" class="tituloCampo">' + _esc_(arranque.clave || 'Clave') + '</label>' +
                   '<button type="button" class="ojito" id="ojitoAcceso" data-glifo="ojo" aria-label="' + _esc_(arranque.ojo || 'Mostrar la clave mientras se mantiene presionado') + '"></button>' +
-                '</div>' +
 
-                /* EL ERROR DEL ACCESO, BAJO EL CAMPO CLAVE
-                   (correcciones 26 · órdenes 6-7): fuera la
-                   píldora en el acceso — el texto se ve JUNTO al
-                   campo, letra .textoPrimario en rojo. */
-                '<div class="acceso-error textoPrimario" id="errorAcceso" hidden></div>' +
+                  /* EL ERROR DEL ACCESO, DENTRO DEL CAMPO CLAVE:
+                     nace pegado al borde inferior del campo (el
+                     margen del .form-field queda POR DEBAJO del
+                     aviso) — letra .textoPrimario en rojo. El texto
+                     sale del pool y el aviso muere SOLO con el
+                     temporizador (arranque.tiempoError) o al
+                     reintentar. */
+                  '<div class="acceso-error textoPrimario" id="errorAcceso" hidden></div>' +
+                '</div>' +
 
                 /* LA RECUPERACIÓN POR OTP: el enlace abre los
                    tres pasos dentro de la tarjeta. */
@@ -621,7 +628,7 @@
         iClave:   area.querySelector('#inputAccesoClave'),
         ojitoAcceso: area.querySelector('#ojitoAcceso'),
         btnEntrar:area.querySelector('#btnAccesoEntrar'),
-        btnSoporte: area.querySelector('#btnSoporteLogin'),
+        btnSoporte: area.querySelector('#btnSoporteContacto'),
         errorAcceso: area.querySelector('#errorAcceso'),
         btnRecuperar: area.querySelector('#btnRecuperar'),
         vistaRecup1: area.querySelector('#vistaRecup1'),
@@ -753,12 +760,9 @@
       });
 
       /* ---------- FOOTER · LOS LEGALES ---------- */
-      /* Privacidad y Términos abren LA MISMA hoja legal del
-         menú (window.Global.abrirLegal — Global_Menu_Script). */
-      /* LOS LEGALES YA NO ESTÁN MUERTOS (correcciones 27 ·
-         orden 5): el guard de window.Global.abrirLegal se los
-         comía (el login no monta el esqueleto) — ahora abren el
-         sheet legal PROPIO del login, siempre disponible. */
+      /* Privacidad y Términos abren el SHEET LEGAL PROPIO del
+         login (.acceso-sheet-* — Login_CSS), siempre disponible:
+         el login no monta el esqueleto del menú. */
       if (el.legalPrivacidad) {
         el.legalPrivacidad.addEventListener('click', function () {
           _abrirLegal_('privacidad');
@@ -769,8 +773,6 @@
           _abrirLegal_('terminos');
         });
       }
-
-      _igualarAltos_();   /* el Soporte mide lo mismo que Entrar */
     }
 
     /* El correo pasa por el MISMO validador del backend
@@ -803,20 +805,6 @@
       el.btnEntrar.disabled = !(_correoValido_(el.iCorreo.value) &&
                                 !el.iClave.disabled &&
                                 String(el.iClave.value || '').length > 0);
-    }
-
-    /* EL ALTO DEL SOPORTE = EL ALTO DEL CTA (correcciones 27 ·
-       orden 4: «el alto del botón debe ser igual al alto del
-       botón cta (Entrar)»). Las voces difieren por diseño del
-       sistema (secundario 16px · primario 15px) — la CAJA se
-       iguala midiendo el Entrar en runtime: robusto a zoom y
-       dispositivo. El .botonSecundario ya centra con flex. */
-    function _igualarAltos_() {
-      if (!el.btnSoporte || !el.btnEntrar) return;
-      try {
-        var alto = el.btnEntrar.getBoundingClientRect().height;
-        if (alto > 0) el.btnSoporte.style.minHeight = Math.round(alto) + 'px';
-      } catch (_) {}
     }
 
     /* LAS PUERTAS DE LA RECUPERACIÓN: botones INACTIVOS hasta
@@ -867,6 +855,7 @@
        vacía el texto, los campos y las puertas. */
     function _limpiarAcceso_() {
       if (!el.iCorreo || !el.iClave) return;
+      _apagarErrorAcceso_();   /* el aviso y su temporizador mueren */
       el.iCorreo.value = '';
       el.iClave.value  = '';
       el.fCorreo.classList.remove('activo');
@@ -885,10 +874,61 @@
        .textoPrimario · rojo #dc2626 — CSS .acceso-error), no en
        píldora — el usuario lo ve junto al campo. La
        recuperación y el cambio obligatorio siguen en píldora. */
+    var timerError = null;
+
+    /* EL CANAL DE ERROR DEL ACCESO: el texto pinta DENTRO del
+       campo clave (letra .textoPrimario · rojo #dc2626 — CSS
+       .acceso-error), pegado al borde inferior del campo. Vive
+       visible el TIEMPO del pool (arranque.tiempoError,
+       4 s por defecto) y al desaparecer LIMPIA correo y clave y
+       devuelve el foco al correo. Solo limpia si el usuario
+       sigue en la vista del acceso. La recuperación y el cambio
+       obligatorio siguen en píldora (.avisoError). */
+    function _apagarErrorAcceso_() {
+      if (timerError) { clearTimeout(timerError); timerError = null; }
+      if (el && el.errorAcceso) {
+        el.errorAcceso.classList.remove('visible');
+        el.errorAcceso.hidden = true;
+        el.errorAcceso.textContent = '';
+      }
+    }
+
     function _errorAcceso_(texto) {
       if (!el.errorAcceso || !texto) return;
-      el.errorAcceso.textContent = String(texto);
+      if (timerError) { clearTimeout(timerError); timerError = null; }
+
+      el.errorAcceso.classList.remove('visible');
       el.errorAcceso.hidden = false;
+      el.errorAcceso.textContent = String(texto);
+      /* Un frame con el aviso en pantalla antes de encender la
+         opacidad: la transición de entrada corre siempre. */
+      requestAnimationFrame(function () {
+        if (el.errorAcceso) el.errorAcceso.classList.add('visible');
+      });
+
+      var ms = parseInt(_arranque_().tiempoError, 10);
+      if (!isFinite(ms) || ms <= 0) ms = 4000;
+      timerError = setTimeout(function () {
+        timerError = null;
+        /* LA SALIDA: desvanecer (CSS .visible → 0) y al acabar,
+           limpiar los campos y devolver el foco al correo. */
+        if (el.errorAcceso) el.errorAcceso.classList.remove('visible');
+        setTimeout(function () {
+          _apagarErrorAcceso_();
+          if (el.vistaAcceso && el.vistaAcceso.hidden) return;
+          if (el.iCorreo) {
+            el.iCorreo.value = '';
+            el.fCorreo.classList.remove('activo');
+          }
+          if (el.iClave) {
+            el.iClave.value = '';
+            el.fClave.classList.remove('activo');
+          }
+          _puertaClave_();
+          _puertaEntrar_();
+          try { el.iCorreo.focus(); } catch (_) {}
+        }, 320);
+      }, ms);
     }
 
     /* El POOL ÚNICO de avisos de clave (SISTEMA.claves — 03
@@ -962,31 +1002,27 @@
           var arranque = _arranque_();
           var msg = String((err && err.message) || '');
 
-          /* UN SOLO aviso para TODO fallo del acceso (correo
-             inexistente, frase mala, cuenta bloqueada y tope de
-             ritmo suenan IGUAL) — pintado BAJO EL CAMPO CLAVE
-             (correcciones 26 · órdenes 6-7: fuera la píldora en
-             el acceso), texto del pool: «Correo o clave
-             incorrecta». */
+          /* UN SOLO aviso para TODO fallo del acceso que llegó al
+             backend (correo inexistente, frase mala, cuenta
+             bloqueada, tope de ritmo y falla interna del
+             servidor suenan IGUAL) — pintado DENTRO DEL CAMPO
+             CLAVE, texto del pool: «Usuario o clave inválida».
+             Solo el corte de TRANSPORTE real (HTML en vez de
+             JSON, HTTP raro, sin URL) dice «No se pudo
+             conectar»; el corte del timeout dice «El servidor
+             tardó demasiado». El aviso vive su TIEMPO (pool
+             tiempoError) y al desaparecer limpia correo y clave
+             y devuelve el foco al correo (_errorAcceso_). */
           if (msg === 'TIMEOUT') {
             /* El corte del timeout NO es culpa de la red del
                usuario — el servidor tardó. Texto honesto propio. */
             _errorAcceso_(arranque.accesoTardanza || 'El servidor tardó demasiado');
           } else if (msg === 'RESPUESTA_NO_JSON' || /^HTTP_/.test(msg) ||
-                     msg === 'SIN_URL_EXEC' || msg === 'ERROR_INTERNO') {
+                     msg === 'SIN_URL_EXEC') {
             _errorAcceso_(arranque.accesoRed || 'No se pudo conectar');
           } else {
-            _errorAcceso_(arranque.accesoInvalido || 'Correo o clave incorrecta');
+            _errorAcceso_(arranque.accesoInvalido || 'Usuario o clave inválida');
           }
-
-          /* LA CLAVE SE BORRA al fallar (ya no vale); el correo
-             queda para reintentar. El error vive visible hasta el
-             próximo intento o la limpieza. */
-          if (el.iClave) {
-            el.iClave.value = '';
-            el.fClave.classList.remove('activo');
-          }
-          _puertaEntrar_();
         });
     }
 
@@ -1249,7 +1285,7 @@
         correoPrimer = '';
         mostrarVista('vistaAcceso');
         _limpiarAcceso_();
-        return arranque.accesoInvalido || 'Correo o clave incorrecta';
+        return arranque.accesoInvalido || 'Usuario o clave inválida';
       }
       if (msg === 'TIMEOUT') {
         return arranque.accesoTardanza || 'El servidor tardó demasiado';
