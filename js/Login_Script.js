@@ -46,10 +46,8 @@
     function _root_() {
       return (window.SISTEMA && window.SISTEMA.root) || {};
     }
-    function _empresa_() {
-      var r = _root_();
-      return (r.main && r.main.marca) ||
-             (window.SISTEMA && window.SISTEMA.identidad &&
+    function _nombre_() {
+      return (window.SISTEMA && window.SISTEMA.identidad &&
               window.SISTEMA.identidad.nombreApp) || '';
     }
     function _version_() {
@@ -344,30 +342,20 @@
       '</button>';
     }
 
-    /* EL FOOTER DEL LOGIN (orden del dueño con imagen): TRES
-       LÍNEAS centradas — la pregunta con el enlace «Contactar a
-       soporte» (la MISMA voz tipográfica de ¿Olvidaste tu clave?,
-       .enlacesOpciones; abre el canal de WhatsApp de la central
-       con el mensaje prellenado), los legales (abren la MISMA
-       hoja legal del menú) y la línea de crédito .cita:
-       © año · empresa · versión del PARTNERJSON. Textos de
-       SISTEMA.arranque — cero texto suelto. */
+    /* EL FOOTER DEL LOGIN (orden del dueño con imagen G): DOS
+       LÍNEAS centradas al pie del azul — los legales Privacidad ·
+       Términos (abren el sheet legal propio del login) y la línea
+       de crédito .cita «v{versión} · © {año} {nombreApp}». LA
+       LÍNEA DE AYUDA ya no vive aquí: la tarjeta cierra bajo el
+       botón Entrar con «¿Necesitas ayuda? Contáctanos»
+       (_ayudaHTML_). Textos de SISTEMA.arranque — cero texto
+       suelto. */
     function _footerHTML_() {
       var arranque = _arranque_();
       var version = _version_();
       /* FALLBACKS REALES: cero cadenas vacías — si el pool no
          trae el texto, lo muestra el fallback del propio flujo. */
       return '<div class="acceso-footer">' +
-
-        '<div class="acceso-footer-linea">' +
-          '<span class="textoPrimario">' +
-            _esc_(arranque.soportePregunta || '¿Problemas para iniciar sesión?') +
-          '</span> ' +
-          '<a class="enlacesOpciones acceso-soporte-enlace" id="btnSoporteContacto" ' +
-             'href="' + _esc_(_whatsapp_()) + '" target="_top" rel="noopener">' +
-            _esc_(arranque.soporteEnlace || 'Contactar a soporte') +
-          '</a>' +
-        '</div>' +
 
         '<div class="acceso-footer-linea">' +
           '<button type="button" class="acceso-legal-enlace" id="legalPrivacidad">' +
@@ -380,31 +368,62 @@
         '</div>' +
 
         '<div class="acceso-legal cita">' +
-          '© ' + new Date().getFullYear() + ' ' + _esc_(_empresa_()) +
-          (version ? ' · v' + _esc_(version) : '') +
+          (version ? 'v' + _esc_(version) + ' · ' : '') +
+          '© ' + new Date().getFullYear() + ' ' + _esc_(_nombre_() || 'ServyPartner') +
         '</div>' +
 
       '</div>';
     }
 
+    /* LA LÍNEA DE AYUDA · cierra la tarjeta bajo el botón Entrar
+       (orden del dueño con imagen G): «¿Necesitas ayuda?» en
+       .textoPrimario y «Contáctanos» en el MISMO AZUL de ¿Olvidaste
+       tu clave? (var --color-enlaces — lo único que cambia). El
+       enlace abre el canal de WhatsApp de la central (_whatsapp_:
+       número normalizado 58 + mensaje prellenado). */
+    function _ayudaHTML_() {
+      var arranque = _arranque_();
+      return '<div class="acceso-ayuda textoPrimario">' +
+        _esc_(arranque.soportePregunta || '¿Necesitas ayuda?') + ' ' +
+        '<a class="acceso-ayuda-enlace" id="btnSoporteContacto" ' +
+           'href="' + _esc_(_whatsapp_()) + '" target="_top" rel="noopener">' +
+          _esc_(arranque.soporteEnlace || 'Contáctanos') +
+        '</a>' +
+      '</div>';
+    }
+
     /* ============================================================
        PINTAR EL ACCESO · UN SOLO CONTENEDOR: la TARJETA BLANCA
-       abre con el wordmark DENTRO y debajo las cinco vistas; al
-       pie, EL FOOTER del dueño. Se enciende el modo login
-       (body.en-acceso: fuera la cabecera, franjas y fondo al
-       azul — Login_CSS), el meta theme-color sube al azul y la
-       pantalla queda ESTÁTICA al foco. Textos de
-       SISTEMA.arranque — cero texto suelto.
+       abre con el wordmark DENTRO y debajo las cinco vistas, la
+       línea de AYUDA cierra la tarjeta y al pie del azul va EL
+       FOOTER del dueño. Se enciende el modo login (body.en-acceso
+       — Login_CSS) y la pantalla queda ESTÁTICA al foco. EL FONDO
+       ES EL DEL PRELOADER (orden del dueño: la pantalla de acceso
+       no pinta NADA propio): en el teléfono el documento conserva
+       la clase preloader-activo (el MISMO degradado del preloader,
+       franjas incluidas) y la tarjeta y el footer montan encima;
+       en PC el documento conserva su fondo oscuro de siempre y el
+       degradado vive DENTRO del marco (Login_CSS). El meta
+       theme-color sube al azul. Textos de SISTEMA.arranque —
+       cero texto suelto.
        ============================================================ */
     function pintarAcceso() {
       var area = document.getElementById('pantallaArea');
       if (!area) return;
 
       document.body.classList.add('en-acceso');
-      /* EL FONDO RAÍZ TAMBIÉN (correcciones 26 · orden 3): la
-         franja inferior del navegador iOS muestra el fondo del
-         <html> — si no se tiñe, asoma un azul diferente. */
       document.documentElement.classList.add('en-acceso');
+      /* EL FONDO DEL PRELOADER SE QUEDA (orden del dueño): en el
+         teléfono el login usa el MISMO fondo del preloader — el
+         documento conserva preloader-activo (Pages lo deja puesto
+         al retirar el preloader; aquí se re-asegura por si el
+         preloader ya se fue antes de montar la pantalla, como en
+         la página de GAS, que no tiene preloader). La clase la
+         retira finAcceso al abrir la sesión. En PC no se añade:
+         el documento mantiene su fondo oscuro. */
+      if (document.body.classList.contains('is-mobile')) {
+        document.documentElement.classList.add('preloader-activo');
+      }
       _tema_(TEMA_ACCESO);
 
       var arranque = (window.SISTEMA && window.SISTEMA.arranque) || {};
@@ -471,6 +490,11 @@
                   '<span class="form-submit-spinner" aria-hidden="true"></span>' +
                   '<span class="form-submit-texto">' + _esc_(arranque.entrar || 'Entrar') + '</span>' +
                 '</button>' +
+
+                /* LA LÍNEA DE AYUDA cierra la tarjeta (orden del
+                   dueño con imagen G): «¿Necesitas ayuda?
+                   Contáctanos» — bajo el botón Entrar. */
+                _ayudaHTML_() +
 
               '</div>' +
             '</form>' +
@@ -628,7 +652,6 @@
         iClave:   area.querySelector('#inputAccesoClave'),
         ojitoAcceso: area.querySelector('#ojitoAcceso'),
         btnEntrar:area.querySelector('#btnAccesoEntrar'),
-        btnSoporte: area.querySelector('#btnSoporteContacto'),
         errorAcceso: area.querySelector('#errorAcceso'),
         btnRecuperar: area.querySelector('#btnRecuperar'),
         vistaRecup1: area.querySelector('#vistaRecup1'),
@@ -1303,6 +1326,9 @@
     function finAcceso() {
       document.body.classList.remove('en-acceso');
       document.documentElement.classList.remove('en-acceso');
+      /* El fondo del preloader terminó su servicio con el login:
+         la app abre su mundo (#ECF1FD). */
+      document.documentElement.classList.remove('preloader-activo');
       _tema_(TEMA_APP);
     }
 

@@ -16,12 +16,13 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital
                  guarda ciudad/vista: su único estado local es la
                  sesión del partner, que muere en cada carga —
                  acta). Claves de storage con prefijo propio.
-VERSIÓN:         1.2
-CAMBIOS:         Correcciones (18-nov, orden del dueño): el texto
-                 central del spinner es «Servy» (llegaba solo «S»)
-                 y la marca del preloader aprende el renombre:
-                 Servy + Partner (el «Cloud» del nombre viejo
-                 muere). Historial: P1 nace del molde.
+                 AL RETIRARSE el preloader, si la app abrió la
+                 pantalla de acceso en un TELÉFONO conserva la
+                 clase preloader-activo (el degradado del
+                 preloader es el fondo del login; Login_Script.
+                 finAcceso la retira al abrir la sesión) — en PC
+                 el documento vuelve a su fondo oscuro.
+VERSIÓN:         1.3
 DEPENDENCIAS:    Global_Script.js (asegurarSesion) · css/
                  GitHub_Cromo.css · sw.js · manifest.json.
                  Debe cargarse ÚLTIMO.
@@ -73,7 +74,23 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · css/
               preloaderRetirado = true;
               if (timerFallback) { clearTimeout(timerFallback); timerFallback = null; }
 
-              document.documentElement.classList.remove('preloader-activo');
+              // EL FONDO DEL PRELOADER SE QUEDA PARA EL LOGIN (orden
+              // del dueño: «utiliza la misma pantalla y solo oculta
+              // el preloader y monta la caja de login y el footer
+              // sobre el mismo fondo»): si la app abrió la pantalla
+              // de acceso en un TELÉFONO, el documento conserva la
+              // clase preloader-activo (el MISMO degradado, franjas
+              // de Safari incluidas) y solo se desmonta el spinner.
+              // Login_Script.finAcceso retira la clase al abrir la
+              // sesión. En PC el documento vuelve a su fondo oscuro
+              // de siempre y el degradado vive dentro del marco.
+              var enAcceso = document.body &&
+                             document.body.classList.contains('en-acceso');
+              var movil = document.body &&
+                          document.body.classList.contains('is-mobile');
+              if (!(enAcceso && movil)) {
+                  document.documentElement.classList.remove('preloader-activo');
+              }
 
               // Aviso para el botón "Instalar app": aquí arranca su
               // cuenta de 2.5 seg antes de evaluarse.

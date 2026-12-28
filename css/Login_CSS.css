@@ -3,18 +3,21 @@
 ARCHIVO:         Login_CSS.html
 PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
-                 tarjeta con el wordmark dentro, ancla 5%), fondo y
-                 franjas del cromo con el MISMO AZUL LISO #60A5FA,
-                 espaciados del dueño (33px wordmark→título · aire del
-                 subtítulo reducido un 33% · error dentro del campo
-                 clave · 16px campo clave→Volver), FOOTER de tres
-                 líneas centradas (pregunta + soporte · legales ·
-                 crédito .cita). El formulario viste las clases
-                 centrales (Core + Tipografia_CSS); la píldora
-                 .avisoError queda para la recuperación y el cambio
-                 obligatorio.
+                 tarjeta con el wordmark dentro, ancla 5%, cierra con
+                 «¿Necesitas ayuda? Contáctanos» bajo Entrar), EL
+                 FONDO ES EL DEL PRELOADER (html.preloader-activo —
+                 mismo degradado 180deg #60A5FA → #93C5FD, franjas de
+                 Safari incluidas; el shell se aparta en el teléfono y
+                 en PC el degradado vive solo dentro del marco), la
+                 pantalla NO SE MUEVE (scroll del documento apagado),
+                 FOOTER de dos líneas (legales · crédito .cita). El
+                 formulario viste las clases centrales (Core +
+                 Tipografia_CSS); la píldora .avisoError queda para la
+                 recuperación y el cambio obligatorio.
+VERSIÓN:         2.6
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
-                 Login_Script.html · Telefono.html
+                 Login_Script.html · Telefono.html ·
+                 GitHub_Cromo.css (Pages — el mismo fondo)
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
@@ -25,51 +28,81 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   body.en-acceso .filtros-wrap { display: none; }
 
   /* ============================================================
-     LAS FRANJAS Y EL FONDO · UN SOLO AZUL LISO (orden del dueño:
-     el color del login NO cambia de tono al quitarse el
-     preloader — raíz, lienzo y franjas del cromo visten el
-     MISMO #60A5FA liso).
+     LAS FRANJAS Y EL FONDO · EL FONDO DEL PRELOADER (orden del
+     dueño: «no quites el fondo de Preloader, déjalo para que lo
+     use la pantalla de login sin fondo» — la pantalla de acceso
+     NO pinta NADA propio: el documento conserva la clase
+     preloader-activo, el MISMO degradado 180deg #60A5FA →
+     #93C5FD del preloader con las franjas de Safari incluidas,
+     y la tarjeta y el footer montan ENCIMA. El preloader de
+     Pages deja la clase puesta al retirarse y
+     Login_Script.pintarAcceso la re-asegura; la retira
+     finAcceso al abrir la sesión).
 
+     · TELÉFONO REAL: el shell viste el documento con SU fondo
+       (#ECF1FD, !important en Core_CSS) y el lienzo con SU
+       degradado blanco — durante el login AMBOS se apartan
+       (transparente) para que el fondo visible sea el del
+       preloader. El marco del cromo no existe en el teléfono
+       (Core_CSS lo apaga con is-mobile).
      · PC: el DOCUMENTO conserva SU FONDO OSCURO de siempre (el
-       radial de Core_CSS) — el azul vive SOLO dentro del marco:
-       la tarjeta, el lienzo y las franjas del cromo (.status y
-       .safari-bottom, que en el shell visten blanco y aquí visten
-       el azul liso). Sus cápsulas y botones pasan a transparentes
+       radial de Core_CSS) y el degradado del preloader vive SOLO
+       DENTRO del marco: lienzo (.area-contenido) y franjas del
+       cromo (.status y .safari-bottom, con los extremos del
+       degradado). Sus cápsulas y botones pasan a transparentes
        para que la franja se lea lisa. Nada pinta fuera del marco.
-     · TELÉFONO REAL: el documento sí se tiñe azul (el rebote del
-       scroll queda dibujado) y el chrome lo lleva el meta
-       theme-color que sube Login_Script (#60A5FA — el mismo azul).
+     · En el TELÉFONO REAL el chrome lo lleva el meta theme-color
+       (Login_Script lo sube a #60A5FA al montar y lo devuelve a
+       #ECF1FD al salir).
      ============================================================ */
-  body.is-mobile.en-acceso {
-    background-color: #60A5FA !important;
-  }
 
-  /* EL HTML TAMBIÉN SE TIÑE: la franja inferior del navegador iOS
-     (el rebote del scroll y el hueco tras la barra) muestra el
-     fondo del DOCUMENTO RAÍZ — si el html queda sin pintar asoma
-     el blanco-azulado de la app y crea fricción con el azul.
-     Login_Script sube/baja la clase en el <html> junto con la del
-     body: UN SOLO AZUL LISO en raíz, lienzo y franjas — el mismo
-     color en toda la pantalla, en Safari y en el PWA, y NADA que
-     cambie de tono al pasar del preloader al login. */
-  html.en-acceso {
-    background-color: #60A5FA !important;
-    min-height: 100% !important;
-  }
-
-  body.en-acceso .area-contenido {
+  /* EL FONDO DEL PRELOADER (un solo fondo, dos hogares): la
+     regla vive en el cromo de Pages (GitHub_Cromo.css,
+     html.preloader-activo) y se repite AQUÍ idéntica porque la
+     página de GAS no carga el cromo — mismos valores EXACTOS,
+     una sola pintura visual. */
+  html.preloader-activo {
     background-color: #60A5FA;
-    /* FUERA EL DEGRADADO DEL LIENZO DE LA APP (Core_CSS pinta
-       .area-contenido con su gradiente blanco→azulado): en el
-       login el lienzo es el AZUL LISO — un solo tono. */
-    background-image: none;
+    background-image: linear-gradient(180deg, #60A5FA 0%, #93C5FD 100%);
+    background-repeat: no-repeat;
+    min-height: 100%;
   }
 
-  body.en-acceso .status {
-    background: #60A5FA;
+  /* LA PANTALLA NO SE MUEVE (orden del dueño: «no debería moverse
+     esa pantalla de inicio login»): el scroll del DOCUMENTO está
+     APAGADO durante el login — la tarjeta ancla al 5% y el footer
+     al pie, y scrollear no desplaza nada ni deja huecos. El
+     salvavidas interno (teclado, pantallas bajas) sigue siendo
+     .acceso-wrap, sin barra visible. */
+  html.en-acceso,
+  body.en-acceso {
+    overflow: hidden !important;
+    height: 100%;
   }
-  body.en-acceso .safari-bottom {
-    background: #60A5FA;
+
+  body.en-acceso.is-mobile {
+    /* FUERA LA PINTURA DEL SHELL: el fondo del login es el del
+       preloader (html.preloader-activo) — el cuerpo se aparta
+       para que se vea. */
+    background: transparent !important;
+  }
+
+  body.en-acceso.is-mobile .area-contenido {
+    background: none;
+  }
+
+  body.en-acceso:not(.is-mobile) .area-contenido {
+    /* PC · el degradado del preloader, DENTRO del marco. */
+    background-color: #60A5FA;
+    background-image: linear-gradient(180deg, #60A5FA 0%, #93C5FD 100%);
+    background-repeat: no-repeat;
+  }
+
+  body.en-acceso:not(.is-mobile) .status {
+    background: #60A5FA;   /* el arranque del degradado */
+  }
+  body.en-acceso:not(.is-mobile) .safari-bottom {
+    background: #93C5FD;   /* el cierre del degradado  */
   }
   body.en-acceso .safari-bottom .circle-btn,
   body.en-acceso .safari-bottom .url-capsule {
@@ -199,44 +232,38 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
 
   /* ============================================================
-     EL FOOTER DEL LOGIN (orden del dueño con imagen: TRES LÍNEAS
-     centradas + «footer minimalista .cita»). Vive AL PIE de la
-     pantalla, FUERA de la tarjeta blanca:
-     · línea 1: la pregunta «¿Problemas para iniciar sesión?»
-       (.textoPrimario — la letra maestra) con el enlace
-       «Contactar a soporte» (.enlacesOpciones — la MISMA voz de
-       ¿Olvidaste tu clave?, Tipografia_CSS; abre el canal de
-       WhatsApp de la central);
-     · línea 2: Privacidad · Términos EN AZUL PRIMARIO (abren el
+     EL FOOTER DEL LOGIN (orden del dueño con imagen G: «footer
+     minimalista .cita»). Vive AL PIE de la pantalla, FUERA de la
+     tarjeta blanca, DOS LÍNEAS centradas:
+     · línea 1: Privacidad · Términos EN AZUL PRIMARIO (abren el
        sheet legal propio del login — el blanco suave no se leía);
-     · línea 3: la línea de crédito .cita: © año · empresa ·
-       versión del PARTNERJSON (SISTEMA.root.appPartner). Sobre
-       el azul la .cita se tiñe blanco translúcido (contexto — el
-       color maestro #1f2937 queda intacto para el resto de la
-       app).
-     · La barra inferior de Safari tapaba la línea de crédito —
-       el footer respira 48px + el safe-area del dispositivo.
+     · línea 2: la línea de crédito .cita «v{versión} · © {año}
+       {nombreApp}» (versión del PARTNERJSON SISTEMA.root.
+       appPartner · nombreApp de SISTEMA.identidad). Sobre el azul
+       la .cita se tiñe blanco translúcido (contexto — el color
+       maestro #1f2937 queda intacto para el resto de la app).
+     LA LÍNEA DE AYUDA ya no vive en el footer: la tarjeta cierra
+     con ella bajo el botón Entrar (.acceso-ayuda, más abajo).
+     · EL PIE (orden del dueño: fuera el hueco vacío bajo la
+       sección de soporte): en el TELÉFONO no hay cromo falso, el
+       footer respira 14px + el safe-area del dispositivo; en PC
+       el footer se eleva sobre la barra falsa del marco (48px).
      ============================================================ */
   .acceso-footer {
     position: absolute;
     left: 16px;
     right: 16px;
-    bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  body.en-acceso:not(.is-mobile) .acceso-footer {
+    bottom: 48px;
   }
 
-  /* LAS LÍNEAS DEL FOOTER (orden del dueño con imagen): TRES
-     líneas centradas — la pregunta «¿Problemas para iniciar
-     sesión?» (.textoPrimario, la letra maestra) con el enlace
-     «Contactar a soporte» (la MISMA voz de ¿Olvidaste tu clave?,
-     .enlacesOpciones — Tipografia_CSS), los legales y la línea
-     de crédito .cita. */
+  /* LA LÍNEA DE LOS LEGALES, centrada. */
   .acceso-footer-linea {
     text-align: center;
     margin: 0 0 7px;
     line-height: 1.45;
-  }
-  .acceso-footer-linea .acceso-soporte-enlace {
-    margin-left: 6px;
   }
 
   .acceso-legal {
@@ -256,6 +283,24 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
        el azul; el azul oficial del token, cero color nuevo. */
     color: var(--color-primario) !important;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ============================================================
+     LA LÍNEA DE AYUDA · cierra la tarjeta bajo el botón Entrar
+     (orden del dueño con imagen G): «¿Necesitas ayuda?» con la
+     LETRA MAESTRA .textoPrimario y «Contáctanos» con el MISMO
+     AZUL de ¿Olvidaste tu clave? (var --color-enlaces — lo único
+     que cambia: cero subrayado, la letra queda igual). El enlace
+     abre el canal de WhatsApp de la central.
+     ============================================================ */
+  .acceso-ayuda {
+    text-align: center;
+    margin: 16px 0 0;
+  }
+  .acceso-ayuda-enlace {
+    color: var(--color-enlaces);
+    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
 
