@@ -37,6 +37,29 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    /* EL PARTNERJSON vive en SISTEMA.root (03 Constantes.gs —
+       el contenido de la tabla Partner). De aquí salen la
+       EMPRESA del © (main.marca), la VERSIÓN del footer
+       (appPartner.version — orden del dueño) y el canal de
+       WhatsApp del soporte (lo sirve window.Global). */
+    function _root_() {
+      return (window.SISTEMA && window.SISTEMA.root) || {};
+    }
+    function _empresa_() {
+      var r = _root_();
+      return (r.main && r.main.marca) ||
+             (window.SISTEMA && window.SISTEMA.identidad &&
+              window.SISTEMA.identidad.nombreApp) || '';
+    }
+    function _version_() {
+      var r = _root_();
+      return (r.appPartner && r.appPartner.version) || '';
+    }
+    function _whatsapp_() {
+      return (window.Global && typeof window.Global.whatsappSoporte === 'function')
+        ? window.Global.whatsappSoporte() : '#';
+    }
+
     /* ============================================================
        EL TÍTULO · el wordmark .tituloApp del Core. Las mitades
        visten EL MISMO COLOR de la cabecera: .header-marca-servy
@@ -73,6 +96,35 @@
         var v = document.getElementById(VISTAS[i]);
         if (v) v.hidden = (VISTAS[i] !== id);
       }
+    }
+
+    /* LA PANTALLA ESTÁTICA (orden del dueño): el foco de
+       cualquier campo NO empuja la vista — al focusin y al
+       resize (el ajuste del teclado) la vista vuelve al tope.
+       Los listeners viven en el ÁREA del login (guard dataset —
+       un solo enganche aunque el login se repinte) y el del
+       resize solo actúa en modo en-acceso. */
+    function _engancharEstatica_() {
+      var area = document.getElementById('pantallaArea');
+      if (!area || area.dataset.estatica === '1') return;
+      area.dataset.estatica = '1';
+
+      var sostener = function () {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        var wrap = document.querySelector('.acceso-wrap');
+        if (wrap) wrap.scrollTop = 0;
+      };
+
+      area.addEventListener('focusin', function () {
+        requestAnimationFrame(sostener);
+        setTimeout(sostener, 60);   /* el ajuste del teclado llega después */
+      });
+      window.addEventListener('resize', function () {
+        if (!document.body.classList.contains('en-acceso')) return;
+        sostener();
+      });
     }
 
     /* OJITO SOSTENIDO (molde del Perfil): pointerdown muestra,
@@ -125,13 +177,66 @@
       if (check) check.hidden = false;
     }
 
+    /* EL BOTÓN VOLVER de la recuperación: chevron A LA
+       IZQUIERDA del texto (orden del dueño) + etiqueta
+       «Volver». */
+    function _botonVolver_(id) {
+      return '<button type="button" class="enlacesOpciones acceso-volver" id="' + id + '">' +
+        '<span class="acceso-volver-glifo" data-glifo="volver" aria-hidden="true"></span>' +
+        _esc_(_rec_().volver || 'Volver') +
+      '</button>';
+    }
+
+    /* EL FOOTER DEL LOGIN (orden del dueño con imagen): la
+       tarjeta compacta de soporte en ZONA TRANSLÚCIDA (botón
+       Soporte con .botonSecundario — el MISMO canal de WhatsApp
+       de la central) y la línea de crédito .cita: © año ·
+       empresa · versión del PARTNERJSON + Privacidad · Términos
+       (abren la MISMA hoja legal del menú). Textos de
+       SISTEMA.arranque — cero texto suelto. */
+    function _footerHTML_() {
+      var arranque = _arranque_();
+      var version = _version_();
+      return '<div class="acceso-footer">' +
+
+        '<div class="acceso-soporte">' +
+          '<div class="acceso-soporte-texto">' +
+            '<div class="acceso-soporte-titulo subtitulo">' +
+              _esc_(arranque.soporteTitulo || '') +
+            '</div>' +
+            '<div class="acceso-soporte-sub textoSecundario">' +
+              _esc_(arranque.soporteSub || '') +
+            '</div>' +
+          '</div>' +
+          '<a class="acceso-soporte-btn botonSecundario" id="btnSoporteLogin" ' +
+             'href="' + _esc_(_whatsapp_()) + '" target="_top" rel="noopener">' +
+            _esc_(arranque.soporteBoton || 'Soporte') +
+          '</a>' +
+        '</div>' +
+
+        '<div class="acceso-legal cita">' +
+          '© ' + new Date().getFullYear() + ' ' + _esc_(_empresa_()) +
+          (version ? ' · v' + _esc_(version) : '') +
+          ' <button type="button" class="acceso-legal-enlace" id="legalPrivacidad">' +
+            _esc_(arranque.legalPrivacidad || 'Privacidad') +
+          '</button>' +
+          ' · ' +
+          '<button type="button" class="acceso-legal-enlace" id="legalTerminos">' +
+            _esc_(arranque.legalTerminos || 'Términos') +
+          '</button>' +
+        '</div>' +
+
+      '</div>';
+    }
+
     /* ============================================================
        PINTAR EL ACCESO · UN SOLO CONTENEDOR: la TARJETA BLANCA
-       abre con el wordmark DENTRO y debajo las cinco vistas. Se
-       enciende el modo login (body.en-acceso: fuera la cabecera,
-       franjas y fondo al azul — Login_CSS) y el meta theme-color
-       sube al azul. Textos de SISTEMA.arranque — cero texto
-       suelto.
+       abre con el wordmark DENTRO y debajo las cinco vistas; al
+       pie, EL FOOTER del dueño. Se enciende el modo login
+       (body.en-acceso: fuera la cabecera, franjas y fondo al
+       azul — Login_CSS), el meta theme-color sube al azul y la
+       pantalla queda ESTÁTICA al foco. Textos de
+       SISTEMA.arranque — cero texto suelto.
        ============================================================ */
     function pintarAcceso() {
       var area = document.getElementById('pantallaArea');
@@ -164,7 +269,7 @@
                   _esc_(arranque.tituloAcceso || 'Iniciar sesión') +
                 '</h2>' +
                 '<p class="acceso-subtitulo textoSecundario">' +
-                  _esc_(arranque.subtituloAcceso || 'Ingresa tu correo y tu clave para continuar.') +
+                  _esc_(arranque.subtituloAcceso || '') +
                 '</p>' +
               '</div>' +
               '<div class="form-bloque">' +
@@ -220,9 +325,7 @@
                 '</button>' +
 
                 '<div class="acceso-enlace-fila">' +
-                  '<button type="button" class="enlacesOpciones" id="btnVolver1">' +
-                    _esc_(rec.volver || 'Volver al acceso') +
-                  '</button>' +
+                  _botonVolver_('btnVolver1') +
                 '</div>' +
 
               '</div>' +
@@ -252,9 +355,7 @@
                 '</button>' +
 
                 '<div class="acceso-enlace-fila">' +
-                  '<button type="button" class="enlacesOpciones" id="btnVolver2">' +
-                    _esc_(rec.volver || 'Volver al acceso') +
-                  '</button>' +
+                  _botonVolver_('btnVolver2') +
                 '</div>' +
 
               '</div>' +
@@ -271,7 +372,7 @@
                   _esc_(rec.titulo3 || 'Nueva clave') +
                 '</h2>' +
                 '<p class="acceso-subtitulo textoSecundario">' +
-                  _esc_(arranque.cambioNota || 'Mínimo 12 caracteres. Puedes usar espacios y hacer una frase fácil de recordar.') +
+                  _esc_(arranque.cambioNota || '') +
                 '</p>' +
               '</div>' +
               '<div class="form-bloque">' +
@@ -289,9 +390,7 @@
                 '</button>' +
 
                 '<div class="acceso-enlace-fila">' +
-                  '<button type="button" class="enlacesOpciones" id="btnVolver3">' +
-                    _esc_(rec.volver || 'Volver al acceso') +
-                  '</button>' +
+                  _botonVolver_('btnVolver3') +
                 '</div>' +
 
               '</div>' +
@@ -309,7 +408,7 @@
                   _esc_(arranque.cambioTitulo || 'Crea tu clave nueva') +
                 '</h2>' +
                 '<p class="acceso-subtitulo textoSecundario">' +
-                  _esc_(arranque.cambioNota || 'Mínimo 12 caracteres. Puedes usar espacios y hacer una frase fácil de recordar.') +
+                  _esc_(arranque.cambioNota || '') +
                 '</p>' +
               '</div>' +
               '<div class="form-bloque">' +
@@ -330,14 +429,21 @@
             '</form>' +
 
           '</div>' +
+
+          /* EL FOOTER DEL DUEÑO · soporte translúcido + crédito
+             con legales (fuera de la tarjeta, al pie de la
+             pantalla). */
+          _footerHTML_() +
+
         '</div>';
 
       if (typeof window.pintarGlifos === 'function') window.pintarGlifos(area);
+      _engancharEstatica_();
       enganchar();
     }
 
     /* ============================================================
-       ENGANCHES · un solo pase para las cinco vistas.
+       ENGANCHES · un solo pase para las cinco vistas + footer.
        ============================================================ */
     function enganchar() {
       var area = document.getElementById('pantallaArea');
@@ -373,7 +479,9 @@
         fCambio:  area.querySelector('#fieldCambioClave'),
         iCambio:  area.querySelector('#inputCambioClave'),
         ojitoCambio: area.querySelector('#ojitoCambio'),
-        btnGuardar: area.querySelector('#btnCambioGuardar')
+        btnGuardar: area.querySelector('#btnCambioGuardar'),
+        legalPrivacidad: area.querySelector('#legalPrivacidad'),
+        legalTerminos: area.querySelector('#legalTerminos')
       };
 
       /* La letra del campo habla por estados: .activo cuando
@@ -477,6 +585,22 @@
         e.preventDefault();
         cambiarClavePrimera();
       });
+
+      /* ---------- FOOTER · LOS LEGALES ---------- */
+      /* Privacidad y Términos abren LA MISMA hoja legal del
+         menú (window.Global.abrirLegal — Global_Menu_Script). */
+      if (el.legalPrivacidad && window.Global &&
+          typeof window.Global.abrirLegal === 'function') {
+        el.legalPrivacidad.addEventListener('click', function () {
+          window.Global.abrirLegal('privacidad');
+        });
+      }
+      if (el.legalTerminos && window.Global &&
+          typeof window.Global.abrirLegal === 'function') {
+        el.legalTerminos.addEventListener('click', function () {
+          window.Global.abrirLegal('terminos');
+        });
+      }
     }
 
     /* El correo pasa por el MISMO validador del backend

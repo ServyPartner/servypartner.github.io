@@ -1,6 +1,7 @@
 /*════════════════════════════════════════════════════════════════════
 
 ARCHIVO:         Perfil_CSS.html
+ESPEJO GITHUB:   github/css/Perfil_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Pantalla PERFIL v2: héroe del avatar + TARJETA
                  SELLADA con candado + separador «DATOS EDITABLES»
@@ -228,7 +229,10 @@ DEPENDENCIAS:    Core_CSS.html (trío azul y controles),
     border: none;
     border-radius: 999px;
     background: transparent;
-    color: var(--color-botonSecundario);
+    /* GRIS CONGELADO (correcciones 25): el token
+       --color-botonSecundario pasó a BLANCO (la voz compartida
+       de los botones) y este botón vive sobre fondo CLARO. */
+    color: #7A828A;
     font-family: inherit;
     font-size: var(--size-enlaces);
     font-weight: var(--weight-enfasis);
@@ -468,4 +472,3 @@ DEPENDENCIAS:    Core_CSS.html (trío azul y controles),
     box-shadow: 0 6px 14px rgba(37, 99, 235, 0.30);
   }
   .perfil-estado .perfil-reintentar:active { opacity: 0.85; }
-

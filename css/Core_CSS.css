@@ -1,4 +1,3 @@
-
 /*════════════════════════════════════════════════════════════════════
 
 ARCHIVO:         Core_CSS.html
@@ -308,36 +307,40 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app;
     padding: 0;
   }
 
+  /* LA CAJA COMÚN DE LOS BOTONES (orden del dueño, correcciones
+     25 — «actualiza estos datos centralizados comunes»):
+     padding 12px 24px · ancho mínimo 150px · inline-flex centrado
+     · esquinas 12px casi cuadradas · la píldora 999px MURIÓ.
+     El primario conserva su ancho completo en los formularios
+     (width:100% — el mínimo lo garantiza min-width). */
   .form-submit {
     width: 100%;
     margin-top: 0;
-    padding: 15px 22px;
+    padding: 12px 24px;
     border: none;
-    border-radius: 999px;
+    border-radius: 12px;
     /* SIN LETRA PROPIA (correcciones 15, orden del dueño): la
-       tipografía .form-submit estaba REPETIDA — era el calco
-       exacto de .botonPrimario (16px · 400 · blanco · -0.1px) —
-       y MURIÓ. La letra la sirve la maestra .botonPrimario en
-       el HTML (class="form-submit botonPrimario"). La familia
-       Inter se queda aquí: los <button> NO heredan la familia
-       del documento solos. */
+       letra la sirve la maestra .botonPrimario en el HTML
+       (class="form-submit botonPrimario"). La familia Inter se
+       queda aquí: los <button> NO heredan la familia del
+       documento solos. */
     font-family: inherit;
     cursor: pointer;
     background: linear-gradient(135deg,
       var(--color-primario) 0%, var(--color-primario-medio) 100%);
     transition: opacity 0.2s, filter 0.2s, background 0.25s ease, box-shadow 0.25s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-width: 150px;
     gap: 9px;
     text-align: center;
     box-shadow: 0 6px 14px rgba(37, 99, 235, 0.30);
     -webkit-tap-highlight-color: transparent;
   }
   .form-submit:disabled {
-    opacity: 0.42;
+    opacity: 0.45;
     cursor: not-allowed;
-    filter: grayscale(0.35);
     box-shadow: none;
   }
   .form-submit.procesando { opacity: 1; filter: none; }
@@ -350,6 +353,31 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app;
   .form-submit-texto {
     flex: 0 1 auto;
     text-align: center;
+  }
+
+  /* EL SECUNDARIO · la caja de la clase .botonSecundario (la
+     letra vive en Tipografia_CSS): fondo transparente, borde
+     neutro 1.5px #CBD5E1, MISMA caja común. Para el botón
+     «Soporte» del footer del login y los que vengan. */
+  .botonSecundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    padding: 12px 24px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.2s ease;
+  }
+  .botonSecundario:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
   }
 
   /* SPINNER DENTRO DEL BOTÓN (solo .procesando). */
@@ -837,4 +865,3 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app;
   @media (prefers-reduced-motion: reduce) {
     .pildoraReconectando .pildora-giro { animation-duration: 2s; }
   }
-

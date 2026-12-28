@@ -581,7 +581,11 @@ DEPENDENCIAS:    Core_CSS.html (trío azul y controles) ·
     border: 1.5px solid rgba(15, 23, 42, 0.16);
     border-radius: 999px;
     background: transparent;
-    color: var(--color-botonSecundario);
+    /* GRIS CONGELADO (correcciones 25): el token
+       --color-botonSecundario pasó a BLANCO (la voz compartida
+       de los botones) y este instalador vive sobre la hoja
+       CLARA — pierde su gris literal #7A828A. */
+    color: #7A828A;
     font-family: inherit;
     font-size: var(--size-botonSecundario);
     font-weight: var(--weight-botonSecundario);

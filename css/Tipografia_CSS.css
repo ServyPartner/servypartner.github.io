@@ -7,7 +7,7 @@ RESPONSABILIDAD: Catálogo ÚNICO de la tipografía: tokens de letra,
                  (.avisoError), wordmarks, familia marca, letra
                  del formulario (.tituloCampo · .checkClave) y
                  letras de texto de las pantallas.
-VERSIÓN:         1.4
+VERSIÓN:         1.5
 CAMBIOS:         Correcciones 23-v2 (orden del dueño): la letra del
                  título de campo .tituloCampo va en #1f2937 (era
                  gris claro #94a3b8); las mitades del wordmark se
@@ -51,12 +51,22 @@ DEPENDENCIAS:    Ninguna (base; se incluye justo después de
        .podio-etiqueta · .pwa-instalada-texto · .pwa-nota. La CLASE
        .cita murió (sin uso) y con ella su token --color-cita. */
     --size-cita: 11px;            --weight-cita: 400;
+    /* .cita — CLASE VIVA otra vez (correcciones 25: el footer del
+       login la pide — la línea de crédito © · año · versión).
+       Su color: el texto primario #1f2937 (sobre el azul del
+       login lo tiñe el contexto de Login_CSS a blanco suave).
+       La regla vive junto a las demás clases de letra, abajo. */
     --size-enlaces: 13px;         --weight-enlaces: 400;         --color-enlaces: #2563EB;
     --size-botonPrimario: 16px;   --weight-botonPrimario: 400;   --color-botonPrimario: #FFFFFF;
-    /* .botonSecundario — tokens VIVOS (orden del dueño): los
-       consumen .pwa-instalar (Global_CSS) y .perfil-btn-fantasma
-       (Perfil_CSS). La CLASE murió (sin uso). */
-    --size-botonSecundario: 16px; --weight-botonSecundario: 400; --color-botonSecundario: #7A828A;
+    /* .botonSecundario — CLASE VIVA otra vez (orden del dueño,
+       correcciones 25: las dos clases de botón comparten la VOZ
+       — 16px · 400 · blanco · 1.2 · -0.1px — y la CAJA vive en
+       Core_CSS: transparente + borde #CBD5E1 1.5px). El color
+       del token pasa a BLANCO y los dos botones locales que
+       vivían sobre fondo CLARO (.pwa-instalar ·
+       .perfil-btn-fantasma) congelan su gris #7A828A literal
+       para no perderse sobre la hoja. */
+    --size-botonSecundario: 16px; --weight-botonSecundario: 400; --color-botonSecundario: #FFFFFF;
     --size-badgeNuevo: 11px;      --weight-badgeNuevo: 600;   /* píldora «Pronto» — consumen .dormida-pronto (Global_CSS) */
     --size-chipsFormulario: 12px; --weight-chipsFormulario: 300;
 
@@ -209,6 +219,27 @@ DEPENDENCIAS:    Ninguna (base; se incluye justo después de
     color: var(--color-botonPrimario) !important;
     line-height: 1.2 !important;
     letter-spacing: -0.1px !important;
+  }
+  /* LA VOZ COMPARTIDA de los botones (orden del dueño,
+     correcciones 25): mismo tamaño, peso, blanco, interlineado
+     y tracking para el primario y el secundario. La CAJA vive en
+     Core_CSS.html (.form-submit · .botonSecundario). */
+  .botonSecundario {
+    font-size: var(--size-botonSecundario) !important;
+    font-weight: var(--weight-botonSecundario) !important;
+    color: var(--color-botonSecundario) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.1px !important;
+  }
+  /* LA CITA · 11px · 400 · #1f2937 (CLASE VIVA otra vez,
+     correcciones 25): la línea de crédito del footer del login
+     («© 2026 INGeniusCloud · v1.02 · Privacidad · Términos»).
+     Sobre el azul del login el contexto de Login_CSS la tiñe
+     blanco suave. */
+  .cita {
+    font-size: var(--size-cita) !important;
+    font-weight: var(--weight-cita) !important;
+    color: var(--color-textoPrimario) !important;
   }
 
   /* CHIPS · SOLO tamaño y peso — el color lo viste cada elemento.

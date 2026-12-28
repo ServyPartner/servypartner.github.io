@@ -3,16 +3,19 @@
 ARCHIVO:         Login_CSS.html
 PROYECTO:        INGeniusCloud | ServyPartner
 RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
-                 tarjeta con el wordmark dentro, ancla 25%), fondo y
+                 tarjeta con el wordmark dentro, ancla 3%), fondo y
                  franjas del cromo con el DEGRADADO DEL PRELOADER
                  (180deg #60A5FA → #93C5FD), espaciados del dueño
-                 (44px wordmark→título · aire del subtítulo igual al
-                 del enlace · 16px campo clave→enlace). El formulario
-                 viste las clases centrales (Core + Tipografia_CSS);
-                 los ERRORES viajan en la píldora .avisoError.
-VERSIÓN:         2.2
+                 (33px wordmark→título · aire del subtítulo reducido
+                 un 33% · 16px campo clave→Volver), FOOTER de soporte
+                 translúcido + línea de crédito con legales. El
+                 formulario viste las clases centrales (Core +
+                 Tipografia_CSS); los ERRORES viajan en la píldora
+                 .avisoError.
+VERSIÓN:         2.3
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
-                 Login_Script.html · Telefono.html
+                 Login_Script.html · Telefono.html ·
+                 Global_Menu_Script.html (window.Global.abrirLegal)
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
@@ -70,13 +73,13 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
 
   /* ============================================================
-     EL CONTENEDOR ÚNICO · LA TARJETA BLANCA. COMIENZA AL 25% del
-     alto (orden del dueño, «súbelo a un espaciado del 25% con
-     respecto a la parte de arriba»): el contenido crece y mengua
-     HACIA ABAJO desde el ancla y la pantalla no se re-centra al
-     alternar vistas. Fondo blanco, esquinas redondeadas y sombra
-     suave sobre el azul. El scroll solo entra como salvavidas
-     (teclado abierto, pantallas bajas) y SIN BARRA VISIBLE.
+     EL CONTENEDOR ÚNICO · LA TARJETA BLANCA. COMIENZA AL 3% del
+     alto (orden del dueño: «cambiar a un 3% de alto la tarjeta
+     del login»): el contenido crece y mengua HACIA ABAJO desde
+     el ancla y la pantalla no se re-centra al alternar vistas.
+     Fondo blanco, esquinas redondeadas y sombra suave sobre el
+     azul. El scroll solo entra como salvavidas (teclado abierto,
+     pantallas bajas) y SIN BARRA VISIBLE.
      ============================================================ */
   .acceso-wrap {
     position: relative;
@@ -89,7 +92,7 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
 
   .acceso-caja {
     position: absolute;
-    top: 25%;
+    top: 3%;
     left: 20px;
     right: 20px;
     max-width: 340px;
@@ -105,28 +108,24 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   /* EL WORDMARK DENTRO DE LA TARJETA: «ServyPartner» a 32px con
      las mitades de la cabecera (.header-marca-servy azul oficial
      · .header-marca-partner gris — Tipografia_CSS, cero colores
-     nuevos). ESPACIO ORDENADO (dueño: «el espacio de la línea
-     violeta debe ser el DOBLE de espacio vacío»): 44px de aire
-     bajo el wordmark. */
+     nuevos). ESPACIO ORDENADO (dueño: «reduce un 25% el espacio
+     entre el wordmark y el título»): 44px → 33px. */
   .acceso-marca {
-    margin: 0 0 44px;
+    margin: 0 0 33px;
     font-size: 32px;
   }
 
   /* ============================================================
      LA CABECERA DE CADA VISTA · título + subtítulo. Las letras
      son las MAESTRAS centrales (.titulo · .textoSecundario).
-     ESPACIO ORDENADO (dueño: «el espacio de la línea verde debe
-     ser IGUAL al espacio que está entre el campo clave y la
-     opción olvidaste tu clave»): el aire visible del enlace mide
-     el gap del bloque (16px + 1.2 cita) MÁS el margen de la fila
-     (16px) = ~45px; aquí la etiqueta del campo asoma ~1.2 cita
-     por encima del input, así que el margen de la cabecera suma
-     ESE relleno: gap del bloque + margen del enlace + altura de
-     la etiqueta ≈ 58px. El resultado se mide IGUAL en pantalla.
+     ESPACIO ORDENADO (dueño: «reduce un 33% el espacio entre el
+     subtítulo y el campo correo electrónico»): el hueco visible
+     baja de ~45px a ~30px (el QA lo mide); el margen de la
+     cabecera compensa la etiqueta del campo, que asoma ~1.2 cita
+     por encima del input: 30.3px + 1.2 cita ≈ 43.5px.
      ============================================================ */
   .acceso-cabecera {
-    margin: 0 0 calc(32px + 2.4 * var(--size-cita));
+    margin: 0 0 calc(30.3px + 1.2 * var(--size-cita));
   }
   .acceso-cabecera .acceso-titulo {
     margin: 0 0 5px;
@@ -162,14 +161,83 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
   }
 
   /* ============================================================
-     FILAS DE ENLACES · «¿Olvidaste tu clave?» y los «Volver al
-     acceso» de la recuperación. Tipografía central
-     .enlacesOpciones del Core. 16px de aire sobre la fila (la
-     medida que el dueño usa de REFERENCIA para el aire del
-     subtítulo). La fila pega el enlace al borde derecho.
+     FILAS DE ENLACES · «Volver» de la recuperación (con el
+     chevron del dueño A LA IZQUIERDA del texto) y el enlace de
+     olvido del acceso. Tipografía central .enlacesOpciones del
+     Core. 16px de aire sobre la fila. La fila pega el enlace al
+     borde derecho.
      ============================================================ */
   .acceso-enlace-fila {
     display: flex;
     justify-content: flex-end;
     margin-top: 16px;
+  }
+  .acceso-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .acceso-volver-glifo {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+  }
+  .acceso-volver-glifo img,
+  .acceso-volver-glifo svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ============================================================
+     EL FOOTER DEL LOGIN (orden del dueño con imagen: «Tarjeta
+     compacta de soporte… en una zona translúcida que armoniza
+     con el azul y no roba protagonismo a la tarjeta blanca» +
+     «footer minimalista .cita»). Vive AL PIE de la pantalla,
+     FUERA de la tarjeta blanca:
+     · la tarjeta de soporte: blanco translúcido con borde suave
+       — .subtitulo pregunta · .textoSecundario subtítulo ·
+       botón Soporte con la CLASE .botonSecundario (letra y caja
+       central — Tipografia_CSS + Core_CSS);
+     · la línea de crédito .cita: © año · empresa · versión del
+       PARTNERJSON (SISTEMA.root.appPartner) + Privacidad ·
+       Términos (Global.abrirLegal). Sobre el azul la .cita se
+       tiñe blanco translúcido (contexto — el color maestro
+       #1f2937 queda intacto para el resto de la app).
+     ============================================================ */
+  .acceso-footer {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .acceso-soporte {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .acceso-soporte .acceso-soporte-titulo { margin: 0; }
+  .acceso-soporte .acceso-soporte-sub { margin: 2px 0 0; }
+  .acceso-soporte-btn { flex-shrink: 0; text-decoration: none; }
+
+  .acceso-legal {
+    margin: 10px 4px 0;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .acceso-legal .acceso-legal-enlace {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: rgba(255, 255, 255, 0.95);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }

@@ -1,4 +1,3 @@
-
   /* ============================================================
      MÓDULO GLOBAL · Menú (bottom sheet)
      ============================================================ */
@@ -919,7 +918,18 @@
     return {
       pintar: pintar,
       abrir:  abrir,
-      cerrar: cerrar
+      cerrar: cerrar,
+      /* PARA EL FOOTER DEL LOGIN (correcciones 25): los enlaces
+         Privacidad y Términos abren la MISMA hoja legal del menú
+         (navegar ya arma la subvista con su degradado), y el
+         botón Soporte comparte EL MISMO canal de WhatsApp de la
+         central (_whatsappHrefSoporte — admin del PARTNERJSON). */
+      abrirLegal: function (clave) {
+        construirDOM();
+        if (!raiz) return;
+        navegar(String(clave || 'privacidad'));
+      },
+      whatsappSoporte: function () { return _whatsappHrefSoporte(); }
     };
 
   })();
