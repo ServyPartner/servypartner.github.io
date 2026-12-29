@@ -84,7 +84,7 @@
 
     function getMenuHTML() {
       var pwaTitulo = (window.SISTEMA && window.SISTEMA.pwa && window.SISTEMA.pwa.titulo) || 'Instalar la app';
-      var txtCambiar = (window.SISTEMA && window.SISTEMA.arranque && window.SISTEMA.arranque.cambiar) || 'Cambiar de partner';
+      var txtCambiar = (window.SISTEMA && window.SISTEMA.arranque && window.SISTEMA.arranque.cambiar) || 'Cerrar sesión';
 
       return '' +
         '<h2 class="sheet-titulo titulo">Menú</h2>' +
@@ -748,8 +748,8 @@
         return;
       }
 
-      /* Cambiar de partner: cierra la sesión local y vuelve a la
-         pantalla de selección (la elección no sobrevive — acta). */
+      /* Cerrar sesión: cierra la sesión local y vuelve a la
+         pantalla de acceso (la elección no sobrevive — acta). */
       if (accion === 'cambiar') {
         cerrar();
         setTimeout(function () {

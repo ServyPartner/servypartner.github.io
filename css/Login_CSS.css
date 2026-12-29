@@ -19,7 +19,7 @@ RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
                  en el login — TODO aviso vive en el SLOT reservado
                  bajo su campo (.acceso-error; verde .avisoVerde
                  para el éxito y el cronómetro del OTP).
-VERSIÓN:         3.0
+VERSIÓN:         3.1
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
                  Login_Script.html · Telefono.html ·
                  GitHub_Cromo.css (Pages — el preloader + el canvas #ECF1FD)
@@ -329,6 +329,32 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
     color: var(--color-enlaces);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ============================================================
+     EL VERDE QUE SE SIRVE (orden del dueño R36): el éxito NO
+     cambia de color de golpe — el botón SE LLENA de verde de
+     IZQUIERDA a DERECHA en 450 ms (ease-out: rápido y vivo, sin
+     lentitud). Doble capa de fondo: el verde del sistema encima
+     del azul oficial; su anchura anima de 0% a 100%. Cero JS: la
+     animación corre al nacer la clase .exito (la misma
+     _exitoBoton_ de siempre) y viste a los TRES éxitos del
+     login por igual (Entrar · guardar clave · paso 3).
+     ============================================================ */
+  .acceso-vista .form-submit.exito {
+    background-color: transparent;
+    background-image: linear-gradient(#16a34a, #16a34a),
+      linear-gradient(135deg, var(--color-primario) 0%, var(--color-primario-medio) 100%);
+    background-size: 100% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    animation: llenadoVerde 0.45s ease-out both;
+  }
+  @keyframes llenadoVerde {
+    from { background-size: 0% 100%, 100% 100%; }
+    to   { background-size: 100% 100%, 100% 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acceso-vista .form-submit.exito { animation: none; }
   }
 
   /* ============================================================

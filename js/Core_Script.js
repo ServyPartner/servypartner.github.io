@@ -192,7 +192,7 @@
     /* ============================================================
        SESIÓN EXPIRADA / CERRAR SESIÓN (Tanda 2)
        SESION_SIN_PARTNER (la puerta respondió que el token ya
-       no lleva ligazón) y el «Cambiar de partner» del menú
+       no lleva ligazón) y el «Cerrar sesión» del menú
        vuelven AQUÍ: la pantalla de acceso, limpia. Correcciones
        23: la sesión muere TAMBIÉN en localStorage (la bolsa que
        restaurarSesion leería). cerrarSesion además MATA el
@@ -547,3 +547,4 @@
     }
 
   })();
+
