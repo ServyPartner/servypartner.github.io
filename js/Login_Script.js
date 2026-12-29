@@ -8,6 +8,10 @@
 
     var el = {};
     var accesoEnCurso = false;
+    /* LA PAUSA DEL VERDE (orden del dueño R35): el éxito deja
+       VER la píldora con el check y «Usuario verificado» antes
+       de abrir el lienzo. */
+    var PAUSA_VERDE_MS = 900;
     var cambioEnCurso = false;
     var recupEnCurso  = false;
     var recupCorreo   = '';   /* el correo del flujo de recuperación */
@@ -286,7 +290,10 @@
     /* OJITO SOSTENIDO: pointerdown muestra,
        soltar/salir/cancelar oculta. Sin toggle: ver mientras
        presionas. El long-press del móvil no abre menú ni
-       selección. */
+       selección. RE-MASCARILLAS: la clave vuelve a ocultarse
+       aunque el pointerup se pierda — al salir el foco del campo,
+       al ocultarse la pestaña/app y al volver la ventana. El
+       estado natural del campo es OCULTO. */
     function _engancharOjito_(btn, input) {
       if (!btn || !input || btn.dataset.bound === '1') return;
       btn.dataset.bound = '1';
@@ -306,6 +313,12 @@
         btn.addEventListener(ev, ocultar);
       });
       btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      input.addEventListener('blur', ocultar);
+      window.addEventListener('blur', ocultar);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) ocultar();
+      });
     }
 
     /* Ciclo del botón principal: .procesando con spinner →
@@ -495,6 +508,7 @@
 
                 '<button type="submit" class="form-submit botonPrimario" id="btnAccesoEntrar" disabled>' +
                   '<span class="form-submit-spinner" aria-hidden="true"></span>' +
+                  '<span class="form-submit-check" data-glifo="check" aria-hidden="true" hidden></span>' +
                   '<span class="form-submit-texto">' + _esc_(arranque.entrar || 'Entrar') + '</span>' +
                 '</button>' +
 
@@ -1164,10 +1178,16 @@
       accesoEnCurso = true;
       _ciclo_(el.btnEntrar, true);
 
+      var inicioRed = performance.now();
       postBackend('iniciarSesion', { correo: correo, clave: clave })
         .then(function (data) {
-          accesoEnCurso = false;
-          _ciclo_(el.btnEntrar, false);
+          /* EL RELOJ (orden del dueño R35): tiempo de red + el
+             desglose del servidor (lecturaMs/hashMs/totalMs) a la
+             consola del campo — la optimización se decide con
+             números, no con suposiciones. */
+          console.info('[login] red ' +
+            Math.round(performance.now() - inicioRed) + 'ms · servidor ' +
+            JSON.stringify((data && data.tiempos) || {}));
 
           var p = (data && data.partner) || {};
           if (!data || !data.token || !p.id) {
@@ -1179,6 +1199,8 @@
              cambio DENTRO de la misma tarjeta. El token vive SOLO
              en memoria; la sesión NO abre aún. */
           if (data.primerLogin) {
+            accesoEnCurso = false;
+            _ciclo_(el.btnEntrar, false);
             tokenPrimer  = String(data.token || '');
             correoPrimer = correo;
             if (!tokenPrimer) throw new Error('ACCESO_INVALIDO');
@@ -1192,11 +1214,28 @@
             return;
           }
 
+          /* EL ÉXITO SE VISTE (orden del dueño R35): la sesión
+             se guarda YA (local, instantáneo — si el usuario
+             cierra durante la pausa, ya quedó dentro); el botón
+             viste el VERDE del sistema (.exito) con el check y
+             «Usuario verificado», la pausa deja VER el momento
+             feliz y el lienzo abre. El texto «Entrar» vuelve
+             solo: pintarAcceso repinta la vista. */
           window.Partner.guardarSesion(data);
-          window.Partner.abrirEsqueleto();
+          _exitoBoton_(el.btnEntrar);
+          var texto = el.btnEntrar.querySelector('.form-submit-texto');
+          if (texto) {
+            texto.textContent = _arranque_().usuarioVerificado || 'Usuario verificado';
+          }
+          setTimeout(function () {
+            accesoEnCurso = false;
+            window.Partner.abrirEsqueleto();
+          }, PAUSA_VERDE_MS);
         })
         .catch(function (err) {
           accesoEnCurso = false;
+          console.info('[login] red ' +
+            Math.round(performance.now() - inicioRed) + 'ms · falló');
           _ciclo_(el.btnEntrar, false);
           _puertaEntrar_();   /* el botón vuelve si la puerta sigue abierta */
 
@@ -1207,7 +1246,7 @@
              backend (correo inexistente, frase mala, cuenta
              bloqueada, tope de ritmo y falla interna del
              servidor suenan IGUAL) — pintado DENTRO DEL CAMPO
-             CLAVE, texto del pool: «Usuario o clave inválida».
+             CLAVE, texto del pool: «Correo o clave inválida».
              Solo el corte de TRANSPORTE real (HTML en vez de
              JSON, HTTP raro, sin URL) dice «No se pudo
              conectar»; el corte del timeout dice «El servidor
@@ -1222,7 +1261,7 @@
                      msg === 'SIN_URL_EXEC') {
             _errorAcceso_(arranque.accesoRed || 'No se pudo conectar');
           } else {
-            _errorAcceso_(arranque.accesoInvalido || 'Usuario o clave inválida');
+            _errorAcceso_(arranque.accesoInvalido || 'Correo o clave inválida');
           }
         });
     }
@@ -1516,7 +1555,7 @@
         correoPrimer = '';
         mostrarVista('vistaAcceso');
         _limpiarAcceso_();
-        return arranque.accesoInvalido || 'Usuario o clave inválida';
+        return arranque.accesoInvalido || 'Correo o clave inválida';
       }
       if (msg === 'TIMEOUT') {
         return arranque.accesoTardanza || 'El servidor tardó demasiado';
@@ -1546,3 +1585,4 @@
     };
 
   })();
+

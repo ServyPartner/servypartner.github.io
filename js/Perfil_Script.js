@@ -755,9 +755,12 @@
       }
     }
 
-    /* OJITO SOSTENIDO: pointerdown muestra, soltar/salir/cancelar
-       oculta. Sin toggle: ver mientras presionas (orden del
-       dueño). El long-press del móvil no abre menú ni selección. */
+    /* OJITO SOSTENIDO (molde del Login): pointerdown muestra,
+       soltar/salir/cancelar oculta. Sin toggle: ver mientras
+       presionas. RE-MASCARILLAS: la clave vuelve a ocultarse
+       aunque el pointerup se pierda — al salir el foco del campo,
+       al ocultarse la pestaña/app y al volver la ventana. El
+       estado natural del campo es OCULTO. */
     function engancharOjito(btn, input) {
       if (!btn || !input || btn.dataset.bound === '1') return;
       btn.dataset.bound = '1';
@@ -778,6 +781,12 @@
         btn.addEventListener(ev, ocultar);
       });
       btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      input.addEventListener('blur', ocultar);
+      window.addEventListener('blur', ocultar);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) ocultar();
+      });
     }
 
     function repoblar(perfil) {
@@ -1624,3 +1633,4 @@
     };
 
   })();
+

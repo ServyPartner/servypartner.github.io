@@ -19,8 +19,7 @@ RESPONSABILIDAD: Pantalla de ACCESO (login): un solo contenedor (la
                  en el login — TODO aviso vive en el SLOT reservado
                  bajo su campo (.acceso-error; verde .avisoVerde
                  para el éxito y el cronómetro del OTP).
-VERSIÓN:         2.9
-CAMBIOS:         Documentación simplificada (sin cambios de código).
+VERSIÓN:         3.0
 DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
                  Login_Script.html · Telefono.html ·
                  GitHub_Cromo.css (Pages — el preloader + el canvas #ECF1FD)
@@ -228,13 +227,13 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
      FILAS DE ENLACES · «Volver» de la recuperación (con el
      chevron del dueño A LA IZQUIERDA del texto) y el enlace de
      olvido del acceso. Tipografía central .enlacesOpciones del
-     Core. 16px de aire sobre la fila. La fila pega el enlace al
-     borde derecho.
+     Core. SIN margen propio: la fila cabalga el gap del
+     .form-bloque (orden del dueño R35 — el aire es parejo y sin
+     hueco muerto). La fila pega el enlace al borde derecho.
      ============================================================ */
   .acceso-enlace-fila {
     display: flex;
     justify-content: flex-end;
-    margin-top: 16px;
   }
   .acceso-volver {
     display: inline-flex;
@@ -322,7 +321,9 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
      ============================================================ */
   .acceso-ayuda {
     text-align: center;
-    margin: 16px 0 0;
+    /* SIN margen propio (orden del dueño R35): cabalga el gap
+       del .form-bloque, parejo con el resto del formulario. */
+    margin: 0;
   }
   .acceso-ayuda-enlace {
     color: var(--color-enlaces);
@@ -463,3 +464,4 @@ DEPENDENCIAS:    Core_CSS.html · Tipografia_CSS.html ·
     margin: 8px 0 0;
     color: #475569;
   }
+
